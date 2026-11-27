@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research · Gatha Bhakta</title>
-<meta name="description" content="Research portfolio of Gatha Bhakta: human-computer interaction, learning tools and AI-assisted study, MS HCI, Pratt Institute.">
+<meta name="description" content="Research portfolio of Gatha Bhakta: human-computer interaction, learning tools and AI-assisted study, Pratt Institute.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 342 342'%3E%3Crect width='342' height='342' fill='%23F0ABCE'/%3E%3Ccircle cx='171' cy='171' r='60' fill='%23FAF6EF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap">
 <style>
   :root{
     --cream:#FAF6EF;
@@ -21,7 +21,19 @@
     --border-soft:#E8DFD3;
     --gb-serif:"Lora",Georgia,serif;
     --gb-sans:"DM Sans",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    --gb-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
     --col:min(720px, 100% - 48px);
+
+    /* sidebar tokens (Figma "Side Bar") */
+    --sb-w:clamp(232px,18.5vw,264px);
+    --sb-bg:#fff;
+    --sb-line:#D6D6D6;
+    --sb-fg:#2C2018;
+    --sb-muted:#685A54;
+    --sb-num:#A0A0A0;
+    --sb-active-bg:#FDF0F4;
+    --sb-active-line:#F6DDE6;
+    --sb-link:#A84E6E;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -36,22 +48,58 @@
   h1,h2,h3{font-family:var(--gb-serif);font-weight:500;margin:0}
   p{margin:0 0 1em}
 
-  .bar{
-    width:var(--col);margin:0 auto;padding:28px 0;
-    display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
-    font-weight:600;font-size:.6875rem;letter-spacing:.2em;text-transform:uppercase;
-  }
-  .bar nav{display:flex;gap:clamp(14px,3vw,30px);flex-wrap:wrap}
-  .bar a{border:0}
+  /* ── layout: sidebar + content ── */
+  .shell{display:grid;grid-template-columns:var(--sb-w) minmax(0,1fr);min-height:100vh}
 
+  /* ── sidebar ── */
+  .sb{
+    position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;
+    display:flex;flex-direction:column;gap:40px;
+    padding:32px 20px 24px;
+    background:var(--sb-bg);border-right:1px solid var(--sb-line);
+    font-family:var(--gb-mono);font-weight:300;color:var(--sb-muted);
+  }
+  .sb a{border:0}
+  .sb__id{display:block;color:inherit}
+  .sb__name{display:block;font-weight:500;font-size:19px;line-height:1.2;color:var(--sb-fg);white-space:nowrap}
+  .sb__sub{display:block;margin-top:1px;font-size:11px;line-height:17px;color:var(--sb-muted)}
+
+  .sb__nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+  .sb__link{
+    display:flex;align-items:center;gap:12px;
+    padding:8px 12px;border:1px solid transparent;border-radius:2px;
+    font-size:13px;line-height:20px;color:var(--sb-muted);white-space:nowrap;
+    transition:background-color 160ms,border-color 160ms;
+  }
+  .sb__link:hover{background:var(--sb-active-bg);color:var(--sb-muted)}
+  .sb__num{flex:none;width:2ch;color:var(--sb-num)}
+  .sb__label{flex:none}
+  .sb__mark{flex:1 1 8px;min-width:8px;height:15px;opacity:0;background:url(assets/sidebar-flower.svg) right center / auto 100% no-repeat;transition:opacity 160ms}
+  .sb__link.is-active{background:var(--sb-active-bg);border-color:var(--sb-active-line)}
+  .sb__link.is-active .sb__label{color:var(--sb-fg)}
+  .sb__link.is-active .sb__mark{opacity:1}
+
+  .sb__rest{flex:1 1 auto;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+  .sb__card{margin:0}
+  .sb__sun{display:block;width:100%;max-width:217px;aspect-ratio:217/142;border-radius:8px;background:var(--sb-active-bg)}
+  .sb__cap{display:block;margin-top:4px;font-size:11px;line-height:20.9px;color:var(--sb-num)}
+  .sb__foot{padding:17px 12px 0;border-top:1px dashed var(--sb-line);font-size:11px;line-height:20.9px}
+  .sb__field{margin:0;color:var(--sb-num);white-space:nowrap}
+  .sb__field span{color:var(--sb-muted)}
+  .sb__links{display:flex;gap:16px;padding-top:8px}
+  .sb__links a{color:var(--sb-link);text-decoration:underline;text-underline-position:from-font}
+  .sb__links a:hover{color:var(--sb-fg)}
+  .sb__links [hidden]{display:none}
+
+  /* ── content ── */
   main{width:var(--col);margin:0 auto;padding-bottom:96px}
-  section{padding:clamp(36px,7vh,64px) 0;border-top:1px solid var(--border-soft)}
-  .hero{padding:clamp(40px,10vh,100px) 0 clamp(40px,8vh,72px);border:0}
+  section{padding:clamp(36px,7vh,64px) 0;border-top:1px solid var(--border-soft);scroll-margin-top:16px}
+  .hero{padding:clamp(48px,11vh,110px) 0 clamp(40px,8vh,72px);border:0}
   .kicker{
     margin:0 0 16px;font-weight:600;font-size:.6875rem;letter-spacing:.22em;
     text-transform:uppercase;color:var(--pink-ink);
   }
-  h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+  h1{font-size:clamp(2rem,4.6vw,3.25rem);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
   .lede{margin:24px 0 0;max-width:48ch;font-family:var(--gb-serif);font-size:clamp(1.0625rem,1.6vw,1.25rem);color:var(--ink-mid)}
   .links{margin:28px 0 0;display:flex;gap:22px;flex-wrap:wrap;font-size:.875rem;font-weight:500}
   h2{font-size:clamp(1.375rem,2.4vw,1.75rem);letter-spacing:-.01em;margin-bottom:20px}
@@ -68,112 +116,200 @@
   .method{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
   .method li{font-size:.75rem;padding:2px 10px;border:1px solid var(--border);border-radius:99px;color:var(--ink-mid)}
 
-  .row{display:grid;grid-template-columns:8rem 1fr;gap:6px 20px;margin-bottom:18px}
-  .row dt{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding-top:.35em}
-  .row dd{margin:0}
-  .row dd small{display:block;color:var(--ink-soft);font-size:.875rem}
-  dl{margin:0}
+  .row{margin:0 0 18px}
+  .row b{font-weight:500}
+  .row small{display:block;color:var(--ink-soft);font-size:.875rem}
+  .plain{margin:0;padding:0;list-style:none}
   footer{width:var(--col);margin:0 auto;padding:0 0 48px;color:var(--ink-soft);font-size:.8125rem}
-  @media (max-width:560px){.row{grid-template-columns:1fr}}
+
+  /* ── narrow: sidebar becomes a top bar ── */
+  @media (max-width:860px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .sb{
+      position:static;height:auto;overflow:visible;gap:16px;
+      padding:20px 16px 12px;border-right:0;border-bottom:1px solid var(--sb-line);
+    }
+    .sb__id{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .sb__sub{margin:0}
+    .sb__nav{flex-direction:row;gap:2px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+    .sb__nav::-webkit-scrollbar{display:none}
+    .sb__link{padding:6px 10px;gap:8px}
+    .sb__mark{display:none}
+    .sb__rest{min-height:0;gap:0}
+    .sb__card{display:none}
+    .sb__foot{padding:10px 0 0;border-top:0;display:flex;flex-wrap:wrap;gap:0 20px;align-items:baseline}
+    .sb__links{padding-top:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .sb__link,.sb__mark{transition:none}
+  }
 </style>
 </head>
 <body>
-<header class="bar">
-  <a href="https://gathaabhakta.com">Gatha Bhakta</a>
-  <nav aria-label="Sections">
-    <a href="#interests">Interests</a>
-    <a href="#work">Work</a>
-    <a href="#background">Background</a>
-    <a href="#contact">Contact</a>
-  </nav>
-</header>
+<div class="shell">
+  <aside class="sb" aria-label="Site">
+    <a class="sb__id" href="#index">
+      <span class="sb__name">Gatha Bhakta</span>
+      <span class="sb__sub">MS IXD/ B.Arch</span>
+    </a>
 
-<main>
-  <section class="hero">
-    <p class="kicker">Research portfolio</p>
-    <h1>Designing and studying how people learn with software.</h1>
-    <p class="lede">I'm a product designer and HCI researcher (MS Human-Computer Interaction, Pratt Institute). My work sits between user research and building: I study how people use a tool, then make the next version of it.</p>
-    <p class="links">
-      <a href="#work">Selected work</a>
-      <a href="https://gathaabhakta.com">Design portfolio</a>
-      <a href="#contact">Get in touch</a>
-    </p>
-  </section>
+    <nav aria-label="Sections">
+      <ul class="sb__nav">
+        <li><a class="sb__link is-active" href="#index" aria-current="true"><span class="sb__num">01</span><span class="sb__label">index</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#research"><span class="sb__num">02</span><span class="sb__label">research</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#publications"><span class="sb__num">03</span><span class="sb__label">publications</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#projects"><span class="sb__num">04</span><span class="sb__label">projects</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#education"><span class="sb__num">05</span><span class="sb__label">education</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#practice"><span class="sb__num">06</span><span class="sb__label">practice</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#contact"><span class="sb__num">07</span><span class="sb__label">contact</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+      </ul>
+    </nav>
 
-  <section id="interests">
-    <h2>Research interests</h2>
-    <ul class="themes">
-      <li><b>Learning tools and AI-assisted study</b><span>How generative AI changes the way students read, ask questions and study, including how an interface should signal what the system does and doesn't know.</span></li>
-      <li><b>Social and collaborative learning</b><span>Making studying feel less solitary, and what study tools owe their youngest users.</span></li>
-      <li><b>Mixed-methods evaluation</b><span>Usability testing, eye tracking, A/B testing, tree testing and diary studies, used together rather than alone.</span></li>
-      <li><b>Making and maker spaces</b><span>How libraries and maker spaces adopt small computing platforms such as the Raspberry Pi.</span></li>
-    </ul>
-  </section>
+    <div class="sb__rest">
+      <figure class="sb__card">
+        <span class="sb__sun" aria-hidden="true"></span>
+        <figcaption class="sb__cap">looks like its a sunny day!</figcaption>
+      </figure>
+      <div class="sb__foot">
+        <p class="sb__field">field <span>hci · learning sci · hai</span></p>
+        <div class="sb__links">
+          <a href="mailto:gahtabhakta@gmail.com">email</a>
+          <a href="cv.pdf" id="cv" hidden>cv.pdf</a>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-  <section id="work">
-    <h2>Selected work</h2>
+  <div class="content">
+    <main>
+      <section class="hero" id="index">
+        <p class="kicker">Research portfolio</p>
+        <h1>Designing and studying how people learn with software.</h1>
+        <p class="lede">I'm a product designer and HCI researcher (MS Human-Computer Interaction, Pratt Institute). My work sits between user research and building: I study how people use a tool, then make the next version of it.</p>
+        <p class="links">
+          <a href="#projects">Selected work</a>
+          <a href="https://gathaabhakta.com">Design portfolio</a>
+          <a href="#contact">Get in touch</a>
+        </p>
+      </section>
 
-    <article class="proj">
-      <h3>WizaurAI</h3>
-      <p class="meta">Founding designer · AI study companion · 2024 to present</p>
-      <p>A study companion for university students, who upload notes, lectures and PDFs and think through them with an AI. I joined as the second employee and only designer, and built the product's interface alongside its research. Two findings shaped it: confident-sounding answers made students over-trust the AI, so I designed explicit uncertainty cues; and diary studies told us more than interviews did.</p>
-      <ul class="method"><li>Diary studies</li><li>Interviews</li><li>Interaction design</li></ul>
-    </article>
+      <section id="research">
+        <h2>Research interests</h2>
+        <ul class="themes">
+          <li><b>Learning tools and AI-assisted study</b><span>How generative AI changes the way students read, ask questions and study, including how an interface should signal what the system does and doesn't know.</span></li>
+          <li><b>Social and collaborative learning</b><span>Making studying feel less solitary, and what study tools owe their youngest users.</span></li>
+          <li><b>Mixed-methods evaluation</b><span>Usability testing, eye tracking, A/B testing, tree testing and diary studies, used together rather than alone.</span></li>
+          <li><b>Making and maker spaces</b><span>How libraries and maker spaces adopt small computing platforms such as the Raspberry Pi.</span></li>
+        </ul>
+      </section>
 
-    <article class="proj">
-      <h3>Study Reader</h3>
-      <p class="meta">Personal project · Desktop app</p>
-      <p>A PDF reader paired with a whiteboard for reading, study and synthesis. Highlights and snips from a document can be moved onto the board and organised into sections. The roadmap covers citation capture, a literature-review matrix, flashcards from highlights and accessibility features such as read-aloud and dyslexia-friendly type.</p>
-      <ul class="method"><li>Electron</li><li>Research tooling</li><li>Accessibility</li></ul>
-    </article>
+      <section id="publications">
+        <h2>Publications</h2>
+        <p class="row"><b>Uses of generative AI in HCI education</b><small>EduCHI 2024</small></p>
+      </section>
 
-    <article class="proj">
-      <h3>ArtSwipe, National Gallery of Art</h3>
-      <p class="meta">UX research and design · Jan to May 2024 · Center for Digital Experiences</p>
-      <p>A mobile game that lets visitors react to artworks and discover pieces they wouldn't search for. Tree testing with 42 participants showed that people organise art by mood, kinship and memory rather than period or medium. Moderated usability testing led to a binary, gestural interaction. 75% of testers approved the final design.</p>
-      <ul class="method"><li>Tree testing</li><li>Moderated usability</li><li>Prototyping</li></ul>
-    </article>
+      <section id="projects">
+        <h2>Selected work</h2>
 
-    <article class="proj">
-      <h3>Knowunity</h3>
-      <p class="meta">UX research and design · Sep to Dec 2023 · Center for Digital Experiences</p>
-      <p>Research for finding friends and collaborative study on a social learning app used by European students. I recruited and interviewed 14+ school students, ran competitor audits, and reframed studying as shared company rather than collaboration. Finding friends improved by 70%, and a collaborative study feature launched in Q2 2024.</p>
-      <ul class="method"><li>Interviews</li><li>Competitor audit</li><li>Recruitment</li></ul>
-    </article>
+        <article class="proj">
+          <h3>WizaurAI</h3>
+          <p class="meta">Founding designer · AI study companion · 2024 to present</p>
+          <p>A study companion for university students, who upload notes, lectures and PDFs and think through them with an AI. I joined as the second employee and only designer, and built the product's interface alongside its research. Two findings shaped it: confident-sounding answers made students over-trust the AI, so I designed explicit uncertainty cues; and diary studies told us more than interviews did.</p>
+          <ul class="method"><li>Diary studies</li><li>Interviews</li><li>Interaction design</li></ul>
+        </article>
 
-    <article class="proj">
-      <h3>Affirmation Studio</h3>
-      <p class="meta">UX research and design · Jan to May 2023 · Center for Digital Experiences</p>
-      <p>Behavioural research on an affirmations app: 8+ eye-tracking sessions, A/B tests, and behavioural analytics in Mixpanel. The new screens raised the System Usability Scale score from 50.9 to 70.</p>
-      <ul class="method"><li>Eye tracking</li><li>A/B testing</li><li>SUS</li><li>Mixpanel</li></ul>
-    </article>
+        <article class="proj">
+          <h3>Study Reader</h3>
+          <p class="meta">Personal project · Desktop app</p>
+          <p>A PDF reader paired with a whiteboard for reading, study and synthesis. Highlights and snips from a document can be moved onto the board and organised into sections. The roadmap covers citation capture, a literature-review matrix, flashcards from highlights and accessibility features such as read-aloud and dyslexia-friendly type.</p>
+          <ul class="method"><li>Electron</li><li>Research tooling</li><li>Accessibility</li></ul>
+        </article>
 
-    <article class="proj">
-      <h3>Pixel Painter Studio</h3>
-      <p class="meta">Personal project · Figma plugin</p>
-      <p>A drag-to-paint pixel art plugin that runs inside Figma. Feedback from a long-term user led to a redesign so painting never overwrites a frame's existing background. <a href="https://github.com/GathaBhakta/pixel-painter-studio">Source on GitHub</a>.</p>
-      <ul class="method"><li>Figma plugin</li><li>Iterative design</li></ul>
-    </article>
-  </section>
+        <article class="proj">
+          <h3>ArtSwipe, National Gallery of Art</h3>
+          <p class="meta">UX research and design · Jan to May 2024 · Center for Digital Experiences</p>
+          <p>A mobile game that lets visitors react to artworks and discover pieces they wouldn't search for. Tree testing with 42 participants showed that people organise art by mood, kinship and memory rather than period or medium. Moderated usability testing led to a binary, gestural interaction. 75% of testers approved the final design.</p>
+          <ul class="method"><li>Tree testing</li><li>Moderated usability</li><li>Prototyping</li></ul>
+        </article>
 
-  <section id="background">
-    <h2>Background</h2>
-    <dl>
-      <div class="row"><dt>Education</dt><dd>MS Human-Computer Interaction, Pratt Institute<small>Jan 2023 to Feb 2025</small></dd></div>
-      <div class="row"><dt></dt><dd>B Architecture, Veer Narmad South Gujarat University<small>2017 to 2022</small></dd></div>
-      <div class="row"><dt>Research</dt><dd>Research Assistant, Pratt Institute, with Dr. Monica Maceli<small>May 2023 to present. Raspberry Pi in library and maker space settings.</small></dd></div>
-      <div class="row"><dt>Publication</dt><dd>Paper on the uses of generative AI in HCI education, EduCHI 2024</dd></div>
-      <div class="row"><dt>Experience</dt><dd>Founding Designer, WizaurAI<small>2024 to present</small></dd></div>
-      <div class="row"><dt></dt><dd>Experience Design Intern, Amplify Education<small>Jun to Aug 2024. Redesigned Amplify ELA 6-8 V3, with 50% faster production.</small></dd></div>
-      <div class="row"><dt></dt><dd>Product Designer, Center for Digital Experiences<small>Jan 2023 to present</small></dd></div>
-    </dl>
-  </section>
+        <article class="proj">
+          <h3>Knowunity</h3>
+          <p class="meta">UX research and design · Sep to Dec 2023 · Center for Digital Experiences</p>
+          <p>Research for finding friends and collaborative study on a social learning app used by European students. I recruited and interviewed 14+ school students, ran competitor audits, and reframed studying as shared company rather than collaboration. Finding friends improved by 70%, and a collaborative study feature launched in Q2 2024.</p>
+          <ul class="method"><li>Interviews</li><li>Competitor audit</li><li>Recruitment</li></ul>
+        </article>
 
-  <section id="contact">
-    <h2>Contact</h2>
-    <p><a href="mailto:gahtabhakta@gmail.com">gahtabhakta@gmail.com</a></p>
-  </section>
-</main>
-<footer>© Gatha Bhakta</footer>
+        <article class="proj">
+          <h3>Affirmation Studio</h3>
+          <p class="meta">UX research and design · Jan to May 2023 · Center for Digital Experiences</p>
+          <p>Behavioural research on an affirmations app: 8+ eye-tracking sessions, A/B tests, and behavioural analytics in Mixpanel. The new screens raised the System Usability Scale score from 50.9 to 70.</p>
+          <ul class="method"><li>Eye tracking</li><li>A/B testing</li><li>SUS</li><li>Mixpanel</li></ul>
+        </article>
+
+        <article class="proj">
+          <h3>Pixel Painter Studio</h3>
+          <p class="meta">Personal project · Figma plugin</p>
+          <p>A drag-to-paint pixel art plugin that runs inside Figma. Feedback from a long-term user led to a redesign so painting never overwrites a frame's existing background. <a href="https://github.com/GathaBhakta/pixel-painter-studio">Source on GitHub</a>.</p>
+          <ul class="method"><li>Figma plugin</li><li>Iterative design</li></ul>
+        </article>
+      </section>
+
+      <section id="education">
+        <h2>Education</h2>
+        <p class="row"><b>MS Human-Computer Interaction, Pratt Institute</b><small>Jan 2023 to Feb 2025</small></p>
+        <p class="row"><b>B Architecture, Veer Narmad South Gujarat University</b><small>2017 to 2022</small></p>
+      </section>
+
+      <section id="practice">
+        <h2>Practice</h2>
+        <p class="row"><b>Founding Designer, WizaurAI</b><small>2024 to present</small></p>
+        <p class="row"><b>Experience Design Intern, Amplify Education</b><small>Jun to Aug 2024. Redesigned Amplify ELA 6-8 V3, with 50% faster production.</small></p>
+        <p class="row"><b>Research Assistant, Pratt Institute, with Dr. Monica Maceli</b><small>May 2023 to present. Raspberry Pi in library and maker space settings.</small></p>
+        <p class="row"><b>Product Designer, Center for Digital Experiences</b><small>Jan 2023 to present</small></p>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <p><a href="mailto:gahtabhakta@gmail.com">gahtabhakta@gmail.com</a></p>
+      </section>
+    </main>
+    <footer>© Gatha Bhakta</footer>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var links = [].slice.call(document.querySelectorAll(".sb__link"));
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+
+    function setActive(id) {
+      links.forEach(function (a) {
+        var on = a === byId[id];
+        a.classList.toggle("is-active", on);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+
+    if ("IntersectionObserver" in window) {
+      var seen = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+        for (var id in byId) { if (seen[id]) { setActive(id); return; } }
+      }, { rootMargin: "-20% 0px -65% 0px" });
+      Object.keys(byId).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) io.observe(el);
+      });
+    }
+
+    /* show the cv link only once a cv.pdf is actually published */
+    var cv = document.getElementById("cv");
+    try {
+      fetch("cv.pdf", { method: "HEAD" }).then(function (r) { if (r.ok) cv.hidden = false; }, function () {});
+    } catch (e) {}
+  })();
+</script>
 </body>
 </html>
