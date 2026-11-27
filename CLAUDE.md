@@ -1,0 +1,51 @@
+# gathabhakta.github.io
+
+Research / grad school portfolio for Gatha Bhakta, served at https://gathabhakta.github.io/. One static `index.html` (inline CSS + one inline `<script>`), no build, no dependencies. Open the file directly in a browser to check work.
+
+## Repos and URLs
+
+- This repo, `GathaBhakta/gathabhakta.github.io` (public), is the GitHub **user site**, so it serves at the root. Pages is on, from `main` at `/`.
+- `GathaBhakta/research` (public, local copy `C:\Users\gatha\research`) used to be the page at `/research`. It now holds only a redirect page pointing here. Do not put content there.
+- `GathaBhakta/gathanewfolio` (local `C:\Users\gatha\gathanewfolio`) is the separate design/hero portfolio, served at `/gathanewfolio`. Do not touch it from here. It is also linked from the "Design portfolio" link in the hero.
+- The main design portfolio is gathaabhakta.com (source `C:\Users\gatha\portfolio`).
+- A push to `main` publishes within a minute or two. Verify with `gh api repos/GathaBhakta/gathabhakta.github.io/pages --jq .status` and a `curl` of the URL.
+
+## Layout
+
+- `index.html`: everything. Sections in order, with ids matching the sidebar nav: `index` (hero), `research` (interests), `publications`, `projects` (selected work), `education`, `practice` (roles), `contact`.
+- `assets/sidebar-flower.svg`: the active-item flower from the Figma sidebar. Used as a CSS background on `.sb__mark`, right-aligned.
+- `cv.pdf` does not exist yet. The sidebar `cv.pdf` link is `hidden` and a HEAD request in the script reveals it only if the file is published. Adding the file is all that is needed.
+
+## Design source
+
+Figma file `d37TvBQDFPgdQUpHVNno7I` ("Research"), sidebar frame node `72:153`. Only the sidebar has been designed so far; the main content column is my own layout in the portfolio's earlier cream/Lora/DM Sans style, now on white. Read designs with the Figma MCP (`get_design_context`, load the `figma-design-to-code` skill first, `create_session` before any file tool).
+
+## Sidebar
+
+- `aside.sb`, sticky, full height, width `--sb-w: clamp(232px, 18.5vw, 264px)` (about 237px at 1280, matching the design).
+- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Font is JetBrains Mono 300 (name 500), 13px nav, 11px small text.
+- Active item = pink fill + flower; set by an IntersectionObserver scroll-spy (`rootMargin -20% 0 -65% 0`) that toggles `.is-active` and `aria-current`. Nav links and section ids must stay in sync (the script maps `href="#id"` to `id`).
+- The footer divider is a dashed line that deliberately runs edge to edge (`margin: 0 -20px` with matching padding).
+- The pink card above the caption is an empty placeholder, as drawn in Figma.
+- Responsive: at `max-width: 860px` the sidebar becomes a static top bar (name row, horizontally scrolling nav, field + email line). The pink card, flower and footer divider are hidden there.
+
+## Content and tokens
+
+- Page colours: `--cream` is now `#FFFFFF` (the variable name is a leftover), rules `#D6D6D6` / `#E9E9E9`, headings use `#2C2018`, accent links `--pink-ink #B5648F`. Headings are Lora, body is DM Sans.
+- All facts on the page come from the user's resume PDF and her portfolio case-study files. Where they disagreed (project years), the resume won. The portfolio case studies contain placeholder "dummy" metrics: never use those.
+- Only metrics from the resume appear: 75% tester approval (ArtSwipe), 42-person tree test, 70% finding-friends improvement, 14+ students interviewed, SUS 50.9 to 70, 8+ eye-tracking sessions, 50% faster production (Amplify).
+
+## Open items
+
+- Sidebar subtitle reads "MS IXD/ B.Arch" (as in Figma) but the page text and resume say MS Human-Computer Interaction. Needs a decision.
+- No `cv.pdf` yet.
+- The EduCHI 2024 paper has no title or link.
+- The research-interest wording is Claude's summary of her work, not her words; she has not signed off on it.
+- Only the sidebar is designed in Figma; the main column may get a redesign.
+- Not tested on a real phone, only headless Chrome and a 390px iframe.
+
+## Working here
+
+- Commit with real messages. Pushing to `main` publishes the public site, so the user asked for pushes explicitly during setup; confirm before pushing anything new or sensitive (the repo is public and `CLAUDE.md` itself is served at `/CLAUDE.md`).
+- Use the Write tool for large HTML edits. A long heredoc containing apostrophes broke the shell once.
+- Headless screenshots: Chrome `--headless=new --window-size=W,H --screenshot=...`. Chrome ignores window widths below about 500, so test phone layouts with an iframe at 390px.
