@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 342 342'%3E%3Crect width='342' height='342' fill='%23F0ABCE'/%3E%3Ccircle cx='171' cy='171' r='60' fill='%23FAF6EF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap">
 <style>
   :root{
     --cream:#FFFFFF;
@@ -21,7 +21,7 @@
     --border-soft:#E9E9E9;
     --gb-serif:"Lora",Georgia,serif;
     --gb-sans:"DM Sans",system-ui,-apple-system,"Helvetica Neue",sans-serif;
-    --gb-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    --gb-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
     --col:min(720px, 100% - 48px);
 
     /* sidebar tokens (Figma "Side Bar") */
@@ -57,11 +57,12 @@
     display:flex;flex-direction:column;gap:40px;
     padding:32px 20px 24px;
     background:var(--sb-bg);border-right:1px solid var(--sb-line);
-    font-family:var(--gb-mono);font-weight:300;color:var(--sb-muted);
+    font-family:var(--gb-sans);color:var(--sb-muted);
   }
   .sb a{border:0}
+  .sb__num,.sb__cap,.sb__field{font-family:var(--gb-mono);font-weight:300}
   .sb__id{display:block;color:inherit}
-  .sb__name{display:block;font-weight:500;font-size:19px;line-height:1.2;color:var(--sb-fg);white-space:nowrap}
+  .sb__name{display:block;font-family:var(--gb-serif);font-weight:500;font-size:19px;line-height:1.2;color:var(--sb-fg);white-space:nowrap}
   .sb__sub{display:block;margin-top:1px;font-size:11px;line-height:17px;color:var(--sb-muted)}
 
   .sb__nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
@@ -81,7 +82,8 @@
 
   .sb__rest{flex:1 1 auto;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
   .sb__card{margin:0}
-  .sb__sun{display:block;width:100%;max-width:217px;aspect-ratio:217/142;border-radius:8px;background:var(--sb-active-bg)}
+  .sb__sun{display:block;width:100%;max-width:217px;aspect-ratio:217/142;border-radius:8px;background:var(--sb-active-bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sb__sky{margin:0;font-family:var(--gb-mono);font-weight:300;font-size:10px;line-height:12px;font-variant-ligatures:none;color:var(--sb-link)}
   .sb__cap{display:block;margin-top:4px;font-size:11px;line-height:20.9px;color:var(--sb-num)}
   .sb__foot{margin:0 -20px;padding:17px 32px 0;border-top:1px dashed var(--sb-line);font-size:11px;line-height:20.9px}
   .sb__field{margin:0;color:var(--sb-num);white-space:nowrap}
@@ -168,8 +170,8 @@
 
     <div class="sb__rest">
       <figure class="sb__card">
-        <span class="sb__sun" aria-hidden="true"></span>
-        <figcaption class="sb__cap">looks like its a sunny day!</figcaption>
+        <span class="sb__sun" aria-hidden="true"><pre class="sb__sky" id="sky"></pre></span>
+        <figcaption class="sb__cap" id="sky-cap">checking your sky...</figcaption>
       </figure>
       <div class="sb__foot">
         <p class="sb__field">field <span>hci · learning sci · hai</span></p>
@@ -189,7 +191,6 @@
         <p class="lede">I'm a product designer and HCI researcher (MS Human-Computer Interaction, Pratt Institute). My work sits between user research and building: I study how people use a tool, then make the next version of it.</p>
         <p class="links">
           <a href="#projects">Selected work</a>
-          <a href="https://gathaabhakta.com">Design portfolio</a>
           <a href="#contact">Get in touch</a>
         </p>
       </section>
@@ -311,5 +312,6 @@
     } catch (e) {}
   })();
 </script>
+<script src="assets/weather.js"></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 # gathabhakta.github.io
 
-Research / grad school portfolio for Gatha Bhakta, served at https://gathabhakta.github.io/. One static `index.html` (inline CSS + one inline `<script>`), no build, no dependencies. Open the file directly in a browser to check work.
+Research / grad school portfolio for Gatha Bhakta, served at https://gathabhakta.github.io/. One static `index.html` (inline CSS + one inline `<script>`) plus `assets/weather.js`, no build, no dependencies. Open the file directly in a browser to check work.
 
 ## Repos and URLs
 
 - This repo, `GathaBhakta/gathabhakta.github.io` (public), is the GitHub **user site**, so it serves at the root. Pages is on, from `main` at `/`.
 - `GathaBhakta/research` (public, local copy `C:\Users\gatha\research`) used to be the page at `/research`. It now holds only a redirect page pointing here. Do not put content there.
-- `GathaBhakta/gathanewfolio` (local `C:\Users\gatha\gathanewfolio`) is the separate design/hero portfolio, served at `/gathanewfolio`. Do not touch it from here. It is also linked from the "Design portfolio" link in the hero.
-- The main design portfolio is gathaabhakta.com (source `C:\Users\gatha\portfolio`).
+- `GathaBhakta/gathanewfolio` (local `C:\Users\gatha\gathanewfolio`) is the separate design/hero portfolio, served at `/gathanewfolio`. Do not touch it from here.
+- The main design portfolio is gathaabhakta.com (source `C:\Users\gatha\portfolio`). The hero link to it was removed for now, on request.
 - A push to `main` publishes within a minute or two. Verify with `gh api repos/GathaBhakta/gathabhakta.github.io/pages --jq .status` and a `curl` of the URL.
 
 ## Layout
@@ -23,10 +23,10 @@ Figma file `d37TvBQDFPgdQUpHVNno7I` ("Research"), sidebar frame node `72:153`. O
 ## Sidebar
 
 - `aside.sb`, sticky, full height, width `--sb-w: clamp(232px, 18.5vw, 264px)` (about 237px at 1280, matching the design).
-- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Font is JetBrains Mono 300 (name 500), 13px nav, 11px small text.
+- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Fonts: name Lora 500; subtitle, nav labels and links DM Sans; numbers, caption and field line DM Mono 300 (Figma draws JetBrains Mono throughout, changed on request). 13px nav, 11px small text.
 - Active item = pink fill + flower; set by an IntersectionObserver scroll-spy (`rootMargin -20% 0 -65% 0`) that toggles `.is-active` and `aria-current`. Nav links and section ids must stay in sync (the script maps `href="#id"` to `id`).
 - The footer divider is a dashed line that deliberately runs edge to edge (`margin: 0 -20px` with matching padding).
-- The pink card above the caption is an empty placeholder, as drawn in Figma.
+- The pink card above the caption shows animated ASCII art of the visitor's local weather, and the caption matches it (`assets/weather.js`). Location is IP-based (get.geojs.io, no permission prompt), weather is Open-Meteo; neither needs a key. Preview states with `?weather=sunny|night|partly|partlynight|cloudy|fog|drizzle|rain|snow|storm`.
 - Responsive: at `max-width: 860px` the sidebar becomes a static top bar (name row, horizontally scrolling nav, field + email line). The pink card, flower and footer divider are hidden there.
 
 ## Content and tokens
