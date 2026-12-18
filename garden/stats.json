@@ -1,0 +1,32 @@
+{
+ "today": 0,
+ "spark": [],
+ "ranges": {
+  "7d": {
+   "countries": [],
+   "visitors": 0,
+   "log": []
+  },
+  "30d": {
+   "countries": [],
+   "visitors": 0,
+   "log": []
+  },
+  "90d": {
+   "countries": [],
+   "visitors": 0,
+   "log": []
+  },
+  "ytd": {
+   "countries": [],
+   "visitors": 0,
+   "log": []
+  },
+  "all": {
+   "countries": [],
+   "visitors": 0,
+   "log": []
+  }
+ },
+ "generatedAt": null
+}

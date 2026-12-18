@@ -1,0 +1,35 @@
+name: Refresh visitor stats
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch stats from GoatCounter
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: node scripts/fetch-stats.mjs
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain garden/stats.json)" ]; then
+            git config user.name "stats-bot"
+            git config user.email "stats-bot@users.noreply.github.com"
+            git add garden/stats.json
+            git commit -m "Refresh visitor stats"
+            git push
+          fi
