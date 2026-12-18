@@ -312,6 +312,42 @@
     } catch (e) {}
   })();
 </script>
+<script data-goatcounter="https://gatha.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  /* GoatCounter events: which sections get seen, which links get clicked. No cookies, no personal data. */
+  (function () {
+    function track(path, title) {
+      if (!window.goatcounter || !window.goatcounter.count) return;
+      window.goatcounter.count({ path: path, title: title, event: true });
+    }
+
+    var sent = {};
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting && !sent[e.target.id]) {
+            sent[e.target.id] = true;
+            track("section-" + e.target.id, "Viewed section: " + e.target.id);
+          }
+        });
+      }, { threshold: 0.4 });
+      document.querySelectorAll("main section[id]").forEach(function (s) { io.observe(s); });
+    }
+
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (href.charAt(0) === "#") { track("nav-" + href.slice(1), "Nav click: " + href.slice(1)); return; }
+      if (href.indexOf("mailto:") === 0) { track("click-email", "Clicked email"); return; }
+      if (/\.pdf$/i.test(href)) { track("click-cv", "Clicked CV"); return; }
+      if (/^https?:/i.test(href) && a.hostname !== location.hostname) {
+        track("click-" + a.hostname.replace(/^www\./, ""), "Clicked: " + href);
+      }
+    });
+  })();
+</script>
+<script src="assets/festivals.js"></script>
 <script src="assets/weather.js"></script>
 </body>
 </html>
