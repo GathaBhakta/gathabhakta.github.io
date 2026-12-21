@@ -2,6 +2,17 @@
 
 Research / grad school portfolio for Gatha Bhakta, served at https://gathabhakta.github.io/. One static `index.html` (inline CSS + one inline `<script>`) plus `assets/weather.js` and `assets/practice.js` (the Practice timeline and card; role data lives there, with a plain-list fallback in `index.html`, so edit both), no build, no dependencies. Open the file directly in a browser to check work.
 
+## Current design (December 2026)
+
+This section replaces older statements below where they differ (section order, fonts, column width, centred sections).
+
+- Pages: `index.html` (`#index` homepage with intro, research interests and publication; `#projects`; `#practice`; `#contact`) and `about.html` (education). Sidebar and most styles are duplicated in both, so edit both.
+- Fonts: PP Mondwest (headings) and PP NeueBit (nav, years) load only where installed, because there is no web licence yet; visitors get Lora and DM Sans. Do not commit PP font files. Body text is DM Sans.
+- Selected work cards are static HTML in `index.html`. Thumbnails are stand-in drawings except WizaurAI.
+- Extras: wand cursor (`assets/wand-cursor.svg`, `assets/wand-pointer.svg` over links), click and drag sparkles (`assets/sparkle.js`), pink text selection with brown text.
+- Desktop content starts level with the first sidebar item (a small script at the end of each page measures it).
+- `mock/`, `project-options/` and `practice-options/` are local drafts and are not committed.
+
 ## Repos and URLs
 
 - This repo, `GathaBhakta/gathabhakta.github.io` (public), is the GitHub **user site**, so it serves at the root. Pages is on, from `main` at `/`.
@@ -23,7 +34,7 @@ Figma file `d37TvBQDFPgdQUpHVNno7I` ("Research"), sidebar frame node `72:153`. O
 ## Sidebar
 
 - `aside.sb`, sticky, full height, width `--sb-w: clamp(232px, 18.5vw, 264px)` (about 237px at 1280, matching the design).
-- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Fonts: name Lora 500; subtitle, nav labels and links DM Sans; numbers, caption and field line DM Mono 300 (Figma draws JetBrains Mono throughout, changed on request). Type scale is `--fs-s` 14px (the floor: nothing smaller than 10pt, except the ASCII weather art at 10px), `--fs-m` 16px, `--fs-l` 18px; use these rather than new sizes. On desktop `#practice` is at least one screen tall, so Contact starts below the fold.
+- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Fonts: name Lora 500; subtitle, nav labels and links DM Sans; numbers, caption and field line DM Mono 300 (Figma draws JetBrains Mono throughout, changed on request). Type scale is `--fs-s` 14px (the floor: nothing smaller than 10pt, except the ASCII weather art at 10px), `--fs-m` 16px, `--fs-l` 18px; use these rather than new sizes. On desktop `#practice` is at least one screen tall, so Contact starts below the fold. Above 860px wide and 600px tall every section is a centred, snapping screen (`scroll-snap-type: y mandatory`, off for reduced motion); Selected work is taller and scrolls freely.
 - Active item = pink fill + flower; set by an IntersectionObserver scroll-spy (`rootMargin -20% 0 -65% 0`) that toggles `.is-active` and `aria-current`. Nav links and section ids must stay in sync (the script maps `href="#id"` to `id`).
 - The footer divider is a dashed line that deliberately runs edge to edge (`margin: 0 -20px` with matching padding).
 - The pink card above the caption shows animated ASCII art of the visitor's local weather, and the caption matches it (`assets/weather.js`). Location is IP-based (get.geojs.io, no permission prompt), weather is Open-Meteo; neither needs a key. The sky also follows day or night. Festival art and calendar live in `assets/festivals.js` (only New Year's Eve, New Year (Jan 1 to 7), Valentine's, Halloween, Thanksgiving (US visitors), Christmas, Ganesh Utsav, Navratri, Dussehra, Diwali, Eid; no national or flag holidays, on request; shown the week ending on the date). **Moving festival dates are listed only up to 2028.** Test with `&time=`, `&festival=diwali`, or `&date=YYYY-MM-DD&country=IN`. Preview states with `?weather=sunny|night|partly|partlynight|cloudy|fog|drizzle|rain|snow|storm`.

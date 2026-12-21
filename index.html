@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 342 342'%3E%3Crect width='342' height='342' fill='%23F0ABCE'/%3E%3Ccircle cx='171' cy='171' r='60' fill='%23FAF6EF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300&family=Lora:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap">
 <style>
   :root{
     --cream:#FFFFFF;
@@ -19,13 +19,13 @@
     --ink-soft:#7A6453;
     --border:#D6D6D6;
     --border-soft:#E9E9E9;
-    --gb-serif:"Lora",Georgia,serif;
-    --gb-sans:"DM Sans",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    --gb-serif:"Local Mondwest","Lora",Georgia,serif;
+    --gb-sans:"Local NeueBit",system-ui,sans-serif;
     --gb-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
     /* type scale: small 14px (10.5pt, the floor), body 16px, subhead 18px */
-    --fs-s:.875rem;
-    --fs-m:1rem;
-    --fs-l:1.125rem;
+    --fs-s:1.125rem;
+    --fs-m:1.25rem;
+    --fs-l:1.375rem;
     --col:min(720px, 100% - 48px);
 
     /* sidebar tokens (Figma "Side Bar") */
@@ -64,7 +64,7 @@
     font-family:var(--gb-sans);color:var(--sb-muted);
   }
   .sb a{border:0}
-  .sb__num,.sb__cap,.sb__field{font-family:var(--gb-mono);font-weight:300}
+  .sb__num,.sb__cap,.sb__field{font-family:var(--gb-sans)}
   .sb__id{display:block;color:inherit}
   .sb__name{display:block;font-family:var(--gb-serif);font-weight:500;font-size:19px;line-height:1.2;color:var(--sb-fg);white-space:nowrap}
   .sb__sub{display:block;margin-top:1px;font-size:var(--fs-s);line-height:20px;color:var(--sb-muted)}
@@ -158,7 +158,20 @@
     .pr__axis,.pr__row{grid-template-columns:minmax(0,120px) minmax(0,1fr)}
   }
 
-  @media (min-width:861px){ #practice{min-height:100vh;min-height:100dvh} }
+  /* desktop: one section per screen, centred, with native scroll snapping.
+     A section taller than the screen (Selected work) still scrolls freely inside. */
+  @media (min-width:861px) and (min-height:600px){
+    main{padding-bottom:0}
+    main section,main .hero{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;scroll-margin-top:0}
+    .hero{padding-block:clamp(36px,7vh,64px)}
+    /* the last screen shares its height with the footer */
+    main #contact{min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px)}
+    footer{height:48px;padding:0}
+  }
+  @media (min-width:861px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+    html{scroll-snap-type:y mandatory}
+    main section{scroll-snap-align:start}
+  }
 
   /* short desktop windows: tighten the sidebar so it does not scroll on its own */
   @media (min-width:861px) and (max-height:760px){
@@ -189,6 +202,167 @@
     html{scroll-behavior:auto}
     .sb__link,.sb__mark{transition:none}
   }
+
+  /* PP fonts are used only where installed (no web licence yet); Lora and DM Sans otherwise */
+  @font-face{font-family:"Local Mondwest";src:local("PP Mondwest Regular"),local("PPMondwest-Regular"),local("PP Mondwest");font-weight:100 900}
+  @font-face{font-family:"Local NeueBit";src:local("PP NeueBit Bold"),local("PPNeueBit-Bold");font-weight:100 900;size-adjust:137.5%}
+  body{line-height:1.35;-webkit-font-smoothing:auto}
+  h1,h2,h3{font-weight:400}
+  h1{letter-spacing:0}
+  .sb__name{font-weight:400;font-size:24px}
+  .lede{font-size:1.5rem}
+  .pr__label,.pr__label small{line-height:1.05}
+
+  .work{display:grid;grid-template-columns:1fr 1fr;gap:36px 12px}
+  .card{display:flex;flex-direction:column;min-width:0}
+  .card:first-child,.card:last-child:nth-child(even){grid-column:1/-1}
+  .card:focus-visible{outline:2px solid var(--pink-ink);outline-offset:4px}
+  .year{font-family:var(--px);font-size:1.25rem;color:var(--sb-link);margin-bottom:4px}
+  .card h3{font-size:1.5rem;line-height:1.2;transition:color 160ms}
+  .card:hover h3{color:var(--sb-link)}
+  .kind{font-size:var(--fs-s);color:var(--ink-soft)}
+  .card p{margin:6px 0 12px;color:var(--ink-mid)}
+  .go{align-self:flex-start;margin:-6px 0 12px}
+  .thumb{position:relative;display:block;overflow:hidden;margin-top:auto;aspect-ratio:4/3;border:1px solid transparent;border-radius:14px;background:var(--t)}
+  .card:first-child .thumb,.card:last-child:nth-child(even) .thumb{aspect-ratio:2/1}
+  .thumb svg,.thumb img{position:absolute;inset:0;width:100%;height:100%;transition:transform 300ms}
+  .thumb img{object-fit:contain;padding:8%;image-rendering:pixelated}
+  .card:hover .thumb svg,.card:hover .thumb img{transform:scale(1.04)}
+  @media (max-width:600px){ .work{grid-template-columns:1fr} .card:nth-child(n){grid-column:auto} .card:nth-child(n) .thumb{aspect-ratio:4/3} }
+  @media (prefers-reduced-motion:reduce){ .card h3,.thumb svg,.thumb img{transition:none} }
+
+  /* ── legible type roles (default). ──
+     Mondwest: large headings only. NeueBit: short labels, 18px and up. DM Sans: anything read as a sentence. */
+  :root{--px:"Local NeueBit","DM Sans",system-ui,sans-serif}
+  html:not(.all-pp){--gb-sans:"DM Sans",system-ui,sans-serif;--fs-s:.875rem;--fs-m:.9375rem;--fs-l:1rem;--sb-num:#767676}
+  html:not(.all-pp) body{line-height:1.65;-webkit-font-smoothing:antialiased}
+  /* scale: h1 64 · h2 40 · h3 24 · body 15 · small 14 */
+  html:not(.all-pp) h1{font-size:clamp(2.5rem,5.2vw,4rem);line-height:1.02}
+  html:not(.all-pp) .lede{font-family:var(--gb-sans);font-size:1.0625rem;line-height:1.65;max-width:54ch}
+  html:not(.all-pp) h2{font-size:2.5rem;line-height:1.1;margin-bottom:28px}
+  html:not(.all-pp) .card h3{font-size:1.5rem;line-height:1.25}
+  html:not(.all-pp) .themes b,html:not(.all-pp) .pr__card h3{font-size:1.5rem;line-height:1.25}
+  html:not(.all-pp) .sb__link,html:not(.all-pp) .kicker{font-family:var(--px);font-size:.90625rem;font-weight:400}
+  html:not(.all-pp) .kicker{letter-spacing:.14em}
+  html:not(.all-pp) .sb__link,html:not(.all-pp) .year{font-size:1rem}
+  html:not(.all-pp) .sb__num{font:400 .875rem/20px var(--gb-sans)}
+  html:not(.all-pp) .card p{max-width:58ch}
+  html:not(.all-pp) .pr__label,html:not(.all-pp) .pr__label small{line-height:1.3}
+
+  /* ── wider page, softer surfaces ── */
+  :root{--col:calc(100% - clamp(32px,7vw,112px));--cream:#FFFCFB;--sb-bg:#FFFCFB;--blush:#FDF0F4;--blush-line:#F6DDE6}
+  main,footer{max-width:1280px}
+  section{border-top:1px dashed var(--blush-line)}
+  h2::before{content:"";display:inline-block;width:.45em;height:.45em;margin-right:.35em;vertical-align:.08em;background:url(assets/sidebar-flower.svg) right center/auto 100% no-repeat}
+  .work{gap:64px 24px}
+  .thumb{border:0;border-radius:14px}
+  .themes{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .themes li{background:var(--blush);border-radius:12px;padding:24px 28px}
+  .themes b{margin-bottom:8px}
+  .pr__card{background:var(--blush);border-color:var(--blush-line);border-radius:12px}
+  .pr__bar{border-radius:6px}
+  .pr__chip{border-radius:6px}
+  .sb__link{border-radius:8px}
+  .sb__sun{border-radius:12px}
+  @media (max-width:700px){ .themes{grid-template-columns:1fr} }
+
+  /* ── shared frame with the sidebar: same top line, same bottom divider ── */
+  :root{--pad:clamp(24px,3.5vw,56px);--top:32px;--bottom:24px;--foot:66px}
+  .sb__foot{border-top-color:var(--blush-line)}
+  @media (min-width:861px){
+    main,footer{width:auto;margin:0;padding-inline:var(--pad);max-width:calc(1280px + 2 * var(--pad))}
+  }
+  @media (min-width:861px) and (min-height:600px){
+    main section,main .hero,main #practice{justify-content:flex-start;padding-top:var(--top)}
+    main .hero{height:100vh;height:100dvh;padding-bottom:var(--bottom)}
+    .hero .kicker{line-height:20px}
+    /* the hero links sit on the same band as the sidebar footer */
+    .hero .links{margin:auto calc(-1 * var(--pad)) 0;padding:0 var(--pad);height:var(--foot);align-items:flex-end;align-content:flex-end;border-top:1px dashed var(--blush-line)}
+    .hero .links a{line-height:20px;border:0;text-decoration:underline;text-underline-position:from-font}
+  }
+  @media (min-width:861px) and (min-height:600px) and (max-height:760px){
+    :root{--top:20px;--bottom:12px}
+  }
+
+  .subhead{font-size:1.5rem;margin:40px 0 12px}
+  /* content starts level with the first sidebar item */
+  :root{--mid:141px}
+  @media (min-width:861px) and (min-height:600px){
+    main section,main #practice{padding-top:calc(var(--mid) - 22px)}
+    main .hero{padding-top:calc(var(--mid) - 10px)}
+  }
+
+  /* homepage: intro, research and publications in one scroll */
+  .home-research{margin-top:72px}
+  .hero .links{flex:none}
+  @media (min-width:861px) and (min-height:600px){
+    main .hero{height:auto}
+    .hero .links{margin-top:auto}
+    .home-research{margin-bottom:56px}
+  }
+
+  /* homepage: more air, both headings alike, interests in one row */
+  .home-research{margin-top:104px}
+  .home-research .subhead{margin:0 0 20px}
+  .home-research .themes{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:88px}
+  .home-research .themes li{padding:22px 20px}
+  html .home-research .themes b,html:not(.all-pp) .home-research .themes b{font-size:1.25rem;line-height:1.3;margin-bottom:12px}
+  .cite{max-width:72ch;margin:0;color:var(--ink-mid)}
+  .cite a{overflow-wrap:anywhere}
+  @media (max-width:1100px){ .home-research .themes{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:700px){ .home-research .themes{grid-template-columns:1fr} .home-research{margin-top:64px} }
+
+  /* homepage: intro and citation share the cards' left and right edges */
+  .hero h1{text-wrap:wrap}
+  html .hero .lede,html:not(.all-pp) .hero .lede{max-width:none;margin-top:20px}
+  .cite{max-width:none}
+  .home-research{margin-top:48px}
+  .home-research .themes{margin-bottom:40px}
+  .home-research .subhead{margin-bottom:16px}
+  @media (min-width:861px) and (min-height:600px){ .home-research{margin-bottom:40px} }
+
+  /* homepage: the headline capitals, not the eyebrow, line up with the first sidebar item */
+  .hero .kicker{line-height:20px;margin-bottom:16px}
+  @media (min-width:861px) and (min-height:600px){
+    main .hero{padding-top:calc(var(--mid) - 35px - .125 * clamp(2.5rem,5.2vw,4rem))}
+  }
+
+  /* pixel wand cursor; click point is the yellow tip. Mouse and trackpad only */
+  @media (pointer:fine){
+    html{cursor:url(assets/wand-cursor.svg) 18 14, auto}
+    a[href],button,button.pr__chip,.pr__row{cursor:url(assets/wand-cursor.svg) 18 14, pointer}
+  }
+
+  /* text highlight: theme pink; brown text, since white on this pink is unreadable */
+  ::selection{background:#F0ABCE;color:#5A4535}
+
+  /* over anything clickable: the wand tip gets a ring */
+  @media (pointer:fine){
+    a[href],button,button.pr__chip,.pr__row{cursor:url(assets/wand-pointer.svg) 18 14, pointer}
+  }
+  /* text links: light pink behind, not only a colour change */
+  .content a[href],.sb__links a{position:relative;display:inline-block;padding:2px 8px;margin:0 -8px;border-radius:6px;transition:background-color 140ms}
+  .content a[href]:hover,.content a[href]:focus-visible,.sb__links a:hover,.sb__links a:focus-visible{background:#FDF0F4}
+  .sb__links{gap:20px}
+  .sb__links [hidden]{display:none}
+  /* larger click areas around small items; nothing moves */
+  .content a[href]::after,.sb__links a::after{content:"";position:absolute;inset:-9px -2px}
+  button.pr__chip{position:relative;padding:3px 12px}
+  button.pr__chip::after{content:"";position:absolute;inset:-9px -3px}
+  button.pr__chip:hover{box-shadow:0 0 0 3px #FDF0F4}
+  .sb__link{min-height:40px}
+  @media (min-width:861px) and (max-height:760px){ .sb__link{min-height:32px} }
+
+  /* stronger indicators: hover is a clear pink, press is the theme pink */
+  .content a[href]:hover,.content a[href]:focus-visible,.sb__links a:hover,.sb__links a:focus-visible{background:#F8CFE2;color:#2C2018;border-color:transparent}
+  .content a[href]:active,.sb__links a:active{background:#F0ABCE}
+  .sb__link:hover{background:#F8CFE2;color:#2C2018}
+  .sb__link:active{background:#F0ABCE}
+  button.pr__chip:hover{box-shadow:0 0 0 3px #F0ABCE}
+
+  .content a[href]{border-bottom:0;text-decoration:underline;text-underline-offset:3px}
+  /* phone: a short page must not stretch the top bar */
+  @media (max-width:860px){ .shell{grid-template-rows:auto 1fr} }
 </style>
 </head>
 <body>
@@ -201,13 +375,11 @@
 
     <nav aria-label="Sections">
       <ul class="sb__nav">
-        <li><a class="sb__link is-active" href="#index" aria-current="true"><span class="sb__num">01</span><span class="sb__label">index</span><span class="sb__mark" aria-hidden="true"></span></a></li>
-        <li><a class="sb__link" href="#research"><span class="sb__num">02</span><span class="sb__label">research</span><span class="sb__mark" aria-hidden="true"></span></a></li>
-        <li><a class="sb__link" href="#publications"><span class="sb__num">03</span><span class="sb__label">publications</span><span class="sb__mark" aria-hidden="true"></span></a></li>
-        <li><a class="sb__link" href="#projects"><span class="sb__num">04</span><span class="sb__label">projects</span><span class="sb__mark" aria-hidden="true"></span></a></li>
-        <li><a class="sb__link" href="#education"><span class="sb__num">05</span><span class="sb__label">education</span><span class="sb__mark" aria-hidden="true"></span></a></li>
-        <li><a class="sb__link" href="#practice"><span class="sb__num">06</span><span class="sb__label">practice</span><span class="sb__mark" aria-hidden="true"></span></a></li>
-        <li><a class="sb__link" href="#contact"><span class="sb__num">07</span><span class="sb__label">contact</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link is-active" href="#index" aria-current="true"><span class="sb__num">01</span><span class="sb__label">homepage</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#projects"><span class="sb__num">02</span><span class="sb__label">projects</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#practice"><span class="sb__num">03</span><span class="sb__label">practice</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="about.html"><span class="sb__num">04</span><span class="sb__label">about</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="#contact"><span class="sb__num">05</span><span class="sb__label">contact</span><span class="sb__mark" aria-hidden="true"></span></a></li>
       </ul>
     </nav>
 
@@ -233,77 +405,29 @@
         <p class="kicker">Research portfolio</p>
         <h1>Designing and studying how people learn with software.</h1>
         <p class="lede">I'm a product designer and HCI researcher (MS Human-Computer Interaction, Pratt Institute). My work sits between user research and building: I study how people use a tool, then make the next version of it.</p>
-        <p class="links">
-          <a href="#projects">Selected work</a>
-          <a href="#contact">Get in touch</a>
-        </p>
-      </section>
-
-      <section id="research">
-        <h2>Research interests</h2>
+        <div class="home-research">
+        <h3 class="subhead">My research interests are</h3>
         <ul class="themes">
           <li><b>Learning tools and AI-assisted study</b><span>How generative AI changes the way students read, ask questions and study, including how an interface should signal what the system does and doesn't know.</span></li>
           <li><b>Social and collaborative learning</b><span>Making studying feel less solitary, and what study tools owe their youngest users.</span></li>
           <li><b>Mixed-methods evaluation</b><span>Usability testing, eye tracking, A/B testing, tree testing and diary studies, used together rather than alone.</span></li>
           <li><b>Making and maker spaces</b><span>How libraries and maker spaces adopt small computing platforms such as the Raspberry Pi.</span></li>
         </ul>
-      </section>
-
-      <section id="publications">
-        <h2>Publications</h2>
-        <p class="row"><b>Uses of generative AI in HCI education</b><small>EduCHI 2024</small></p>
+        <h3 class="subhead">Publications</h3>
+        <p class="cite">Maceli, M., Smith, N., &amp; Bhakta, G. (2024). Incorporating unanticipated uses of generative AI into HCI education. In <i>Proceedings of the 6th Annual Symposium on HCI Education</i> (pp. 1–7). ACM. <a href="https://dl.acm.org/doi/abs/10.1145/3658619.3658628">https://doi.org/10.1145/3658619.3658628</a></p>
+        </div>
       </section>
 
       <section id="projects">
         <h2>Selected work</h2>
-
-        <article class="proj">
-          <h3>WizaurAI</h3>
-          <p class="meta">Founding designer · AI study companion · 2024 to present</p>
-          <p>A study companion for university students, who upload notes, lectures and PDFs and think through them with an AI. I joined as the second employee and only designer, and built the product's interface alongside its research. Two findings shaped it: confident-sounding answers made students over-trust the AI, so I designed explicit uncertainty cues; and diary studies told us more than interviews did.</p>
-          <ul class="method"><li>Diary studies</li><li>Interviews</li><li>Interaction design</li></ul>
-        </article>
-
-        <article class="proj">
-          <h3>Study Reader</h3>
-          <p class="meta">Personal project · Desktop app</p>
-          <p>A PDF reader paired with a whiteboard for reading, study and synthesis. Highlights and snips from a document can be moved onto the board and organised into sections. The roadmap covers citation capture, a literature-review matrix, flashcards from highlights and accessibility features such as read-aloud and dyslexia-friendly type.</p>
-          <ul class="method"><li>Electron</li><li>Research tooling</li><li>Accessibility</li></ul>
-        </article>
-
-        <article class="proj">
-          <h3>ArtSwipe, National Gallery of Art</h3>
-          <p class="meta">UX research and design · Jan to May 2024 · Center for Digital Experiences</p>
-          <p>A mobile game that lets visitors react to artworks and discover pieces they wouldn't search for. Tree testing with 42 participants showed that people organise art by mood, kinship and memory rather than period or medium. Moderated usability testing led to a binary, gestural interaction. 75% of testers approved the final design.</p>
-          <ul class="method"><li>Tree testing</li><li>Moderated usability</li><li>Prototyping</li></ul>
-        </article>
-
-        <article class="proj">
-          <h3>Knowunity</h3>
-          <p class="meta">UX research and design · Sep to Dec 2023 · Center for Digital Experiences</p>
-          <p>Research for finding friends and collaborative study on a social learning app used by European students. I recruited and interviewed 14+ school students, ran competitor audits, and reframed studying as shared company rather than collaboration. Finding friends improved by 70%, and a collaborative study feature launched in Q2 2024.</p>
-          <ul class="method"><li>Interviews</li><li>Competitor audit</li><li>Recruitment</li></ul>
-        </article>
-
-        <article class="proj">
-          <h3>Affirmation Studio</h3>
-          <p class="meta">UX research and design · Jan to May 2023 · Center for Digital Experiences</p>
-          <p>Behavioural research on an affirmations app: 8+ eye-tracking sessions, A/B tests, and behavioural analytics in Mixpanel. The new screens raised the System Usability Scale score from 50.9 to 70.</p>
-          <ul class="method"><li>Eye tracking</li><li>A/B testing</li><li>SUS</li><li>Mixpanel</li></ul>
-        </article>
-
-        <article class="proj">
-          <h3>Pixel Painter Studio</h3>
-          <p class="meta">Personal project · Figma plugin</p>
-          <p>A drag-to-paint pixel art plugin that runs inside Figma. Feedback from a long-term user led to a redesign so painting never overwrites a frame's existing background. <a href="https://github.com/GathaBhakta/pixel-painter-studio">Source on GitHub</a>.</p>
-          <ul class="method"><li>Figma plugin</li><li>Iterative design</li></ul>
-        </article>
-      </section>
-
-      <section id="education">
-        <h2>Education</h2>
-        <p class="row"><b>MS Human-Computer Interaction, Pratt Institute</b><small>Jan 2023 to Feb 2025</small></p>
-        <p class="row"><b>B Architecture, Veer Narmad South Gujarat University</b><small>2017 to 2022</small></p>
+        <div class="work">
+          <article class="card" tabindex="0"><span class="year">2024 to now</span><h3>WizaurAI</h3><div class="kind">AI study companion</div><p>Students upload notes and lectures and think through them with an AI. I designed uncertainty cues so confident answers are not over-trusted.</p><span class="thumb" style="--t:#DCD6EA"><img src="https://gathabhakta.github.io/gathanewfolio/assets/wizzy.png" alt=""></span></article>
+          <article class="card" tabindex="0"><span class="year">2024</span><h3>ArtSwipe</h3><div class="kind">Museum mobile game</div><p>A game for the National Gallery of Art where visitors react to artworks and find pieces they would not search for. 75% of testers approved.</p><span class="thumb" style="--t:#EFCBD2"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="62" y="28" width="62" height="86" rx="6" fill="#fff" transform="rotate(-12 93 71)"/><rect x="78" y="24" width="62" height="86" rx="6" fill="#fff" fill="none" stroke="#2C2018" stroke-width="1.5" transform="rotate(8 109 67)"/><circle cx="111" cy="58" r="14" fill="#E8B48A"/><path d="M62 128 q38 14 76 0" fill="none" stroke="#2C2018" stroke-width="1.5"/></svg></span></article>
+          <article class="card" tabindex="0"><span class="year">2023</span><h3>Knowunity</h3><div class="kind">Social learning research</div><p>Finding friends and studying in company on an app for European students. Finding friends improved by 70%.</p><span class="thumb" style="--t:#CDD5EC"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="76" cy="66" r="30" fill="#fff" fill="none" stroke="#2C2018" stroke-width="1.5"/><circle cx="124" cy="66" r="30" fill="#EFCBD2" fill="none" stroke="#2C2018" stroke-width="1.5"/><circle cx="100" cy="100" r="30" fill="#F2E3B8" fill-opacity=".85" fill="none" stroke="#2C2018" stroke-width="1.5"/></svg></span></article>
+          <article class="card" tabindex="0"><span class="year">2023</span><h3>Affirmation Studio</h3><div class="kind">Behavioural research</div><p>Eye tracking, A/B tests and analytics on an affirmations app. Usability score rose from 50.9 to 70.</p><span class="thumb" style="--t:#F2E3B8"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M28 108 L70 46 L104 92 L146 40 L170 96" fill="none" stroke="#2C2018" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="70" cy="46" r="16" fill="#D4A8A0" fill-opacity=".75"/><circle cx="104" cy="92" r="9" fill="#D4A8A0" fill-opacity=".75"/><circle cx="146" cy="40" r="23" fill="#D4A8A0" fill-opacity=".6"/></svg></span></article>
+          <article class="card" tabindex="0"><span class="year">2026</span><h3>Study Reader</h3><div class="kind">Desktop app</div><p>A PDF reader beside a whiteboard, where highlights and snips become organised sections.</p><span class="thumb" style="--t:#B8C9A8"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="34" y="28" width="60" height="94" fill="#fff"/><path d="M42 44h44M42 56h44M42 68h30M42 86h44M42 98h36" fill="none" stroke="#2C2018" stroke-width="1.5"/><rect x="42" y="62" width="30" height="10" fill="#F2E3B8" fill-opacity=".8"/><rect x="110" y="40" width="52" height="30" fill="#F2E3B8"/><rect x="118" y="82" width="52" height="30" fill="#EFCBD2"/></svg></span></article>
+          <article class="card" tabindex="0"><span class="year">2026</span><h3>Pixel Painter Studio</h3><div class="kind">Figma plugin</div><p>Drag to paint pixel art inside Figma, without overwriting the frame's background.</p><a class="go" href="https://github.com/GathaBhakta/pixel-painter-studio">View source</a><span class="thumb" style="--t:#FDF0F4"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="51" y="33" width="13" height="13" fill="#fff"/><rect x="65" y="33" width="13" height="13" fill="#B8607A"/><rect x="79" y="33" width="13" height="13" fill="#B8607A"/><rect x="93" y="33" width="13" height="13" fill="#fff"/><rect x="107" y="33" width="13" height="13" fill="#B8607A"/><rect x="121" y="33" width="13" height="13" fill="#B8607A"/><rect x="135" y="33" width="13" height="13" fill="#fff"/><rect x="51" y="47" width="13" height="13" fill="#B8607A"/><rect x="65" y="47" width="13" height="13" fill="#B8607A"/><rect x="79" y="47" width="13" height="13" fill="#B8607A"/><rect x="93" y="47" width="13" height="13" fill="#B8607A"/><rect x="107" y="47" width="13" height="13" fill="#B8607A"/><rect x="121" y="47" width="13" height="13" fill="#B8607A"/><rect x="135" y="47" width="13" height="13" fill="#B8607A"/><rect x="51" y="61" width="13" height="13" fill="#B8607A"/><rect x="65" y="61" width="13" height="13" fill="#B8607A"/><rect x="79" y="61" width="13" height="13" fill="#B8607A"/><rect x="93" y="61" width="13" height="13" fill="#B8607A"/><rect x="107" y="61" width="13" height="13" fill="#B8607A"/><rect x="121" y="61" width="13" height="13" fill="#B8607A"/><rect x="135" y="61" width="13" height="13" fill="#B8607A"/><rect x="51" y="75" width="13" height="13" fill="#fff"/><rect x="65" y="75" width="13" height="13" fill="#B8607A"/><rect x="79" y="75" width="13" height="13" fill="#B8607A"/><rect x="93" y="75" width="13" height="13" fill="#B8607A"/><rect x="107" y="75" width="13" height="13" fill="#B8607A"/><rect x="121" y="75" width="13" height="13" fill="#B8607A"/><rect x="135" y="75" width="13" height="13" fill="#fff"/><rect x="51" y="89" width="13" height="13" fill="#fff"/><rect x="65" y="89" width="13" height="13" fill="#fff"/><rect x="79" y="89" width="13" height="13" fill="#B8607A"/><rect x="93" y="89" width="13" height="13" fill="#B8607A"/><rect x="107" y="89" width="13" height="13" fill="#B8607A"/><rect x="121" y="89" width="13" height="13" fill="#fff"/><rect x="135" y="89" width="13" height="13" fill="#fff"/><rect x="51" y="103" width="13" height="13" fill="#fff"/><rect x="65" y="103" width="13" height="13" fill="#fff"/><rect x="79" y="103" width="13" height="13" fill="#fff"/><rect x="93" y="103" width="13" height="13" fill="#B8607A"/><rect x="107" y="103" width="13" height="13" fill="#fff"/><rect x="121" y="103" width="13" height="13" fill="#fff"/><rect x="135" y="103" width="13" height="13" fill="#fff"/></svg></span></article>
+        </div>
       </section>
 
       <section id="practice">
@@ -399,5 +523,23 @@
 <script src="assets/festivals.js"></script>
 <script src="assets/weather.js"></script>
 <script src="assets/practice.js"></script>
+<script>
+  /* match the hero band to the sidebar footer, whatever its height */
+  (function () {
+    var foot = document.querySelector(".sb__foot");
+    function fit() {
+      var first = document.querySelector(".sb__label").getBoundingClientRect();
+      var side = document.querySelector(".sb").getBoundingClientRect();
+      document.documentElement.style.setProperty("--mid", (first.top + first.height / 2 - side.top) + "px");
+      var bottom = parseFloat(getComputedStyle(document.querySelector(".sb")).paddingBottom);
+      document.documentElement.style.setProperty("--foot", foot.getBoundingClientRect().height + "px");
+      document.documentElement.style.setProperty("--bottom", bottom + "px");
+    }
+    addEventListener("resize", fit);
+    document.fonts.ready.then(fit);
+    fit();
+  })();
+</script>
+<script src="assets/sparkle.js"></script>
 </body>
 </html>
