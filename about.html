@@ -328,6 +328,11 @@
   .content a[href]{border-bottom:0;text-decoration:underline;text-underline-offset:3px}
   /* phone: a short page must not stretch the top bar */
   @media (max-width:860px){ .shell{grid-template-rows:auto 1fr} }
+
+  /* sections after the homepage: heading level with the name at the top of the sidebar */
+  @media (min-width:861px) and (min-height:600px){
+    main section:not(.hero),main #practice{padding-top:calc(var(--name, 44px) - 15px)}
+  }
 </style>
 </head>
 <body>
@@ -453,6 +458,8 @@
   (function () {
     var foot = document.querySelector(".sb__foot");
     function fit() {
+      var name = document.querySelector(".sb__name").getBoundingClientRect();
+      document.documentElement.style.setProperty("--name", (name.top + name.height / 2 - document.querySelector(".sb").getBoundingClientRect().top) + "px");
       var first = document.querySelector(".sb__label").getBoundingClientRect();
       var side = document.querySelector(".sb").getBoundingClientRect();
       document.documentElement.style.setProperty("--mid", (first.top + first.height / 2 - side.top) + "px");

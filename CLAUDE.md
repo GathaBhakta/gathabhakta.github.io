@@ -8,9 +8,9 @@ This section replaces older statements below where they differ (section order, f
 
 - Pages: `index.html` (`#index` homepage with intro, research interests and publication; `#projects`; `#practice`; `#contact`) and `about.html` (education). Sidebar and most styles are duplicated in both, so edit both.
 - Fonts: PP Mondwest (headings) and PP NeueBit (nav, years) load only where installed, because there is no web licence yet; visitors get Lora and DM Sans. Do not commit PP font files. Body text is DM Sans.
-- Selected work cards are static HTML in `index.html`. Thumbnails are stand-in drawings except WizaurAI.
+- Selected work cards are static HTML in `index.html`. The lead card is National Gallery of Art (ArtSwipe) with a looping video (`assets/nga.mp4`); the other thumbnails are stand-in drawings.
 - Extras: wand cursor (`assets/wand-cursor.svg`, `assets/wand-pointer.svg` over links), click and drag sparkles (`assets/sparkle.js`), pink text selection with brown text.
-- Desktop content starts level with the first sidebar item (a small script at the end of each page measures it).
+- On desktop the homepage headline starts level with the first sidebar item, and later section headings level with the name (a small script at the end of each page measures it).
 - `mock/`, `project-options/` and `practice-options/` are local drafts and are not committed.
 
 ## Repos and URLs

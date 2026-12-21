@@ -363,6 +363,27 @@
   .content a[href]{border-bottom:0;text-decoration:underline;text-underline-offset:3px}
   /* phone: a short page must not stretch the top bar */
   @media (max-width:860px){ .shell{grid-template-rows:auto 1fr} }
+
+  /* video thumbnail, shown at the clip's own 2:1 shape so nothing is cropped */
+  .card:first-child .thumb--video{aspect-ratio:2/1;background:#F0E8E8}
+  .thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+  /* sections after the homepage: heading level with the name at the top of the sidebar */
+  @media (min-width:861px) and (min-height:600px){
+    main section:not(.hero),main #practice{padding-top:calc(var(--name, 44px) - 15px)}
+  }
+
+  /* Read case study: same treatment as the font-switch button (blush fill, blush border).
+     Its top edge sits level with the top of the heading's capitals, not the text box. */
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .read{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;margin:var(--cap,6px) 0 0;padding:6px 14px;font:500 14px/20px "DM Sans",system-ui,sans-serif;color:#2C2018;background:#FDF0F4;border:1px solid #F6DDE6;border-radius:6px;text-decoration:none;transition:background-color 140ms}
+  .read::after{content:"";position:absolute;inset:-9px -4px}
+  .content a.read[href]{margin:var(--cap,6px) 0 0;padding:6px 14px;text-decoration:none}
+  .content a.read[href]:hover,.content a.read[href]:focus-visible{background:#F8CFE2;color:#2C2018}
+  .content a.read[href]:active{background:#F0ABCE}
+  .read .arrow{transition:transform 140ms steps(3)}
+  .read:hover .arrow,.read:focus-visible .arrow{transform:translateX(3px)}
+  @media (prefers-reduced-motion:reduce){ .read,.read .arrow{transition:none} }
 </style>
 </head>
 <body>
@@ -421,8 +442,7 @@
       <section id="projects">
         <h2>Selected work</h2>
         <div class="work">
-          <article class="card" tabindex="0"><span class="year">2024 to now</span><h3>WizaurAI</h3><div class="kind">AI study companion</div><p>Students upload notes and lectures and think through them with an AI. I designed uncertainty cues so confident answers are not over-trusted.</p><span class="thumb" style="--t:#DCD6EA"><img src="https://gathabhakta.github.io/gathanewfolio/assets/wizzy.png" alt=""></span></article>
-          <article class="card" tabindex="0"><span class="year">2024</span><h3>ArtSwipe</h3><div class="kind">Museum mobile game</div><p>A game for the National Gallery of Art where visitors react to artworks and find pieces they would not search for. 75% of testers approved.</p><span class="thumb" style="--t:#EFCBD2"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="62" y="28" width="62" height="86" rx="6" fill="#fff" transform="rotate(-12 93 71)"/><rect x="78" y="24" width="62" height="86" rx="6" fill="#fff" fill="none" stroke="#2C2018" stroke-width="1.5" transform="rotate(8 109 67)"/><circle cx="111" cy="58" r="14" fill="#E8B48A"/><path d="M62 128 q38 14 76 0" fill="none" stroke="#2C2018" stroke-width="1.5"/></svg></span></article>
+          <article class="card" tabindex="0"><span class="year">2024</span><div class="card-head"><h3>National Gallery of Art</h3><a class="read" href="#" data-case-study="pending">Read case study <svg class="arrow" viewBox="0 0 9 7" width="14" height="11" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="3" width="8" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/></svg></a></div><div class="kind">ArtSwipe, a museum mobile game</div><p>A game where visitors react to artworks and find pieces they would not search for. 75% of testers approved.</p><span class="thumb thumb--video"><video src="assets/nga.mp4" muted loop playsinline preload="none" aria-label="ArtSwipe artwork cards fanning out and opening"></video></span></article>
           <article class="card" tabindex="0"><span class="year">2023</span><h3>Knowunity</h3><div class="kind">Social learning research</div><p>Finding friends and studying in company on an app for European students. Finding friends improved by 70%.</p><span class="thumb" style="--t:#CDD5EC"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="76" cy="66" r="30" fill="#fff" fill="none" stroke="#2C2018" stroke-width="1.5"/><circle cx="124" cy="66" r="30" fill="#EFCBD2" fill="none" stroke="#2C2018" stroke-width="1.5"/><circle cx="100" cy="100" r="30" fill="#F2E3B8" fill-opacity=".85" fill="none" stroke="#2C2018" stroke-width="1.5"/></svg></span></article>
           <article class="card" tabindex="0"><span class="year">2023</span><h3>Affirmation Studio</h3><div class="kind">Behavioural research</div><p>Eye tracking, A/B tests and analytics on an affirmations app. Usability score rose from 50.9 to 70.</p><span class="thumb" style="--t:#F2E3B8"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M28 108 L70 46 L104 92 L146 40 L170 96" fill="none" stroke="#2C2018" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="70" cy="46" r="16" fill="#D4A8A0" fill-opacity=".75"/><circle cx="104" cy="92" r="9" fill="#D4A8A0" fill-opacity=".75"/><circle cx="146" cy="40" r="23" fill="#D4A8A0" fill-opacity=".6"/></svg></span></article>
           <article class="card" tabindex="0"><span class="year">2026</span><h3>Study Reader</h3><div class="kind">Desktop app</div><p>A PDF reader beside a whiteboard, where highlights and snips become organised sections.</p><span class="thumb" style="--t:#B8C9A8"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="34" y="28" width="60" height="94" fill="#fff"/><path d="M42 44h44M42 56h44M42 68h30M42 86h44M42 98h36" fill="none" stroke="#2C2018" stroke-width="1.5"/><rect x="42" y="62" width="30" height="10" fill="#F2E3B8" fill-opacity=".8"/><rect x="110" y="40" width="52" height="30" fill="#F2E3B8"/><rect x="118" y="82" width="52" height="30" fill="#EFCBD2"/></svg></span></article>
@@ -528,6 +548,8 @@
   (function () {
     var foot = document.querySelector(".sb__foot");
     function fit() {
+      var name = document.querySelector(".sb__name").getBoundingClientRect();
+      document.documentElement.style.setProperty("--name", (name.top + name.height / 2 - document.querySelector(".sb").getBoundingClientRect().top) + "px");
       var first = document.querySelector(".sb__label").getBoundingClientRect();
       var side = document.querySelector(".sb").getBoundingClientRect();
       document.documentElement.style.setProperty("--mid", (first.top + first.height / 2 - side.top) + "px");
@@ -541,5 +563,38 @@
   })();
 </script>
 <script src="assets/sparkle.js"></script>
+<script>
+  /* line the button up with the top of the heading's capitals, whichever font is showing */
+  (function () {
+    function align() {
+      document.querySelectorAll(".card-head").forEach(function (head) {
+        var h = head.querySelector("h3"), cs = getComputedStyle(h);
+        var ctx = document.createElement("canvas").getContext("2d");
+        ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+        var m = ctx.measureText("H"), lh = parseFloat(cs.lineHeight);
+        if (!isFinite(lh) || !m.fontBoundingBoxAscent) return;
+        var off = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent);
+        head.style.setProperty("--cap", Math.max(0, Math.round(off)) + "px");
+      });
+    }
+    document.fonts.ready.then(align);
+    addEventListener("resize", align);
+  })();
+</script>
+<script>
+  /* play looping thumbnails only while on screen; with reduced motion, hand over the controls instead */
+  (function () {
+    var videos = document.querySelectorAll(".thumb video");
+    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    videos.forEach(function (v) {
+      v.muted = true;
+      if (calm || !("IntersectionObserver" in window)) { v.controls = true; v.preload = "metadata"; return; }
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) v.play().catch(function () { v.controls = true; });
+        else v.pause();
+      }, { threshold: 0.15 }).observe(v);
+    });
+  })();
+</script>
 </body>
 </html>
