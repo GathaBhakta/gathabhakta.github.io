@@ -1,6 +1,8 @@
-/* Sidebar weather card: ASCII sky + caption for the visitor's local weather.
+/* Sidebar card: ASCII sky for the visitor's local weather, day or night, with festival art
+   (festivals.js) in front during festival weeks.
    Rough location comes from the visitor's IP (no permission prompt), weather from Open-Meteo.
-   Preview any state with ?weather=sunny|night|partly|partlynight|cloudy|fog|drizzle|rain|snow|storm */
+   Preview any state with ?weather=sunny|night|partly|partlynight|cloudy|fog|drizzle|rain|snow|storm
+   and &time=day|night &festival=diwali, or &date=2027-10-29&country=IN to test the calendar. */
 (function () {
   var art = document.getElementById("sky");
   var cap = document.getElementById("sky-cap");
@@ -114,17 +116,112 @@
     }}
   };
 
-  var current = "unknown", tick = 0;
+  /* ── day and night ── */
+  var TIMES = { day: 1, night: 1 };
+  var DRY = { sunny: 1, night: 1 };
+
+  /* compact sky that leaves the lower rows free for festival art */
+  function smallSky(g, t, sky, time, festival) {
+    var night = time === "night";
+    if (night) stars(g, t);
+    if (sky === "fog") {
+      for (var x = 1; x < W - 1; x++) {
+        if ((x + t) % 9 < 6) put(g, x, 1, "-");
+        if ((x - t + 900) % 11 < 7) put(g, x, 3, "~");
+      }
+      return;
+    }
+    if (sky !== "cloudy" && !/drizzle|rain|snow|storm/.test(sky)) {
+      stamp(g, night ? [r` _.`, r`( (`, r` '-`] : [r`\ | /`, r`- O -`, r`/ | \ `], 1, 0);
+    }
+    if (!DRY[sky] && sky !== "unknown") stamp(g, CLOUD, 13 + sway(t, 4), 0);
+    if (sky === "cloudy" || /drizzle|rain|snow|storm/.test(sky)) stamp(g, CLOUD, 1 + sway(t, 3), 0);
+    if (festival.burst && night && DRY[sky]) {
+      stamp(g, t % 4 < 2 ? [r`\ | /`, r`- * -`, r`/ | \ `] : [r`. . .`, r`.   .`, r`. . .`], t % 8 < 4 ? 8 : 18, 0);
+    }
+    if (sky === "rain" || sky === "storm") fall(g, t, 3, ["/"], 5, 1);
+    if (sky === "drizzle") fall(g, t, 3, ["'"], 7, 1);
+    if (sky === "snow") fall(g, t, 3, ["*", "."], 6, 1);
+  }
+
+  function festivalArt(g, t, festival) {
+    var frames = festival.frames;
+    var art = frames[t % frames.length];
+    var width = Math.max.apply(null, art.map(function (l) { return l.length; }));
+    stamp(g, art, Math.max(0, Math.floor((W - width) / 2)), H - art.length);
+  }
+
+  /* ── calendar ── */
+  function day(y, m, d) { return Math.round(Date.UTC(y, m, d) / 864e5); }
+  function parse(s) { var p = s.split("-"); return day(+p[0], p[1] - 1, +p[2]); }
+
+  function festivalOn(date, country) {
+    var today = day(date.getFullYear(), date.getMonth(), date.getDate());
+    var best = null, bestEnd = Infinity;
+    (window.FESTIVALS || []).forEach(function (f) {
+      if (f.only && f.only !== country) return;
+      [date.getFullYear(), date.getFullYear() + 1].forEach(function (y) {
+        var end, begin;
+        if (typeof f.dates === "function") {
+          var d = f.dates(y); end = day(y, d.getMonth(), d.getDate());
+        } else if (typeof f.dates === "string") {
+          end = parse(y + "-" + f.dates);
+        } else {
+          var i = f.dates.findIndex(function (s) { return s.indexOf(y + "-") === 0; });
+          if (i < 0) return;
+          end = parse(f.dates[i]);
+          if (f.starts) begin = parse(f.starts[i]);
+        }
+        if (begin === undefined) begin = end - 6;
+        /* when two weeks overlap, the one that ends sooner wins */
+        if (today >= begin && today <= end && end < bestEnd) { best = f; bestEnd = end; }
+      });
+    });
+    return best;
+  }
+
+  /* ── state and drawing ── */
+  var params = new URLSearchParams(location.search);
+  function pick(table, key) { return key && Object.prototype.hasOwnProperty.call(table, key) ? key : null; }
+
+  var forced = {
+    sky: pick(SKIES, params.get("weather")),
+    time: pick(TIMES, params.get("time")),
+    festival: (window.FESTIVALS || []).filter(function (f) { return f.id === params.get("festival"); })[0] || null,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") || "") ? new Date(params.get("date") + "T12:00") : null,
+    country: params.get("country")
+  };
+  if (!forced.time && /night$/.test(forced.sky || "")) forced.time = "night";
+
+  var seen = { sky: "unknown", time: null, country: null }, loading = true, tick = 0;
+
+  function clockTime() {
+    var h = new Date().getHours();
+    return h < 6 || h >= 19 ? "night" : "day";
+  }
+  function state() {
+    var time = forced.time || seen.time || clockTime();
+    var sky = forced.sky || seen.sky;
+    if (sky === "sunny" && time === "night") sky = "night";
+    if (sky === "night" && time !== "night") sky = "sunny";
+    if (sky === "partly" && time === "night") sky = "partlynight";
+    if (sky === "partlynight" && time !== "night") sky = "partly";
+    return { sky: sky, time: time, festival: forced.festival || festivalOn(forced.date || new Date(), forced.country || seen.country) };
+  }
 
   function render() {
-    var g = blank();
-    SKIES[current].draw(g, tick);
-    art.textContent = g.map(function (row) { return row.join(""); }).join("\n");
-  }
-  function show(name) {
-    current = name;
-    cap.textContent = SKIES[name].text;
-    render();
+    var s = state(), g = blank(), text = SKIES[s.sky].text;
+    if (s.festival) {
+      smallSky(g, tick, s.sky, s.time, s.festival);
+      festivalArt(g, tick, s.festival);
+      text = s.festival.text;
+    } else {
+      SKIES[s.sky].draw(g, tick);
+    }
+    if (s.sky === "unknown" && !s.festival && loading) text = "checking your sky...";
+    var out = g.map(function (row) { return row.join(""); }).join("\n");
+    if (art.textContent !== out) art.textContent = out;
+    if (cap.textContent !== text) cap.textContent = text;
   }
 
   /* WMO weather codes, as returned by Open-Meteo */
@@ -149,34 +246,32 @@
   function update() {
     return getJSON("https://get.geojs.io/v1/ip/geo.json")
       .then(function (geo) {
+        seen.country = geo.country_code || null;
         var lat = parseFloat(geo.latitude), lon = parseFloat(geo.longitude);
         if (!isFinite(lat) || !isFinite(lon)) throw new Error("no location");
         return getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) +
-          "&longitude=" + lon.toFixed(1) + "&current=weather_code,is_day");
+          "&longitude=" + lon.toFixed(1) +
+          "&current=weather_code,is_day");
       })
       .then(function (data) {
-        show(skyFor(data.current.weather_code, data.current.is_day === 1));
+        seen.sky = skyFor(data.current.weather_code, data.current.is_day === 1);
+        seen.time = data.current.is_day === 1 ? "day" : "night";
       });
   }
-
-  var preview = new URLSearchParams(location.search).get("weather");
 
   /* the card is hidden on narrow screens, so only look the weather up once it is visible */
   var wide = window.matchMedia("(min-width: 861px)");
   var fetchedAt = 0;
+  function settle() { loading = false; render(); }
   function refresh() {
-    if (preview || !wide.matches || document.hidden || Date.now() - fetchedAt < 15 * 60 * 1000) return;
+    if (forced.sky || !wide.matches || document.hidden || Date.now() - fetchedAt < 15 * 60 * 1000) return;
     fetchedAt = Date.now();
-    update().catch(function () { if (current === "unknown") show("unknown"); });
+    update().then(settle, settle);
   }
 
-  if (preview && Object.prototype.hasOwnProperty.call(SKIES, preview)) {
-    show(preview);
-  } else {
-    render();
-    cap.textContent = "checking your sky...";
-    refresh();
-  }
+  if (forced.sky) loading = false;
+  render();
+  refresh();
 
   setInterval(refresh, 60 * 1000);
   document.addEventListener("visibilitychange", refresh);
