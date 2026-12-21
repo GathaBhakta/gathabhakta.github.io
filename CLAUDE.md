@@ -1,6 +1,6 @@
 # gathabhakta.github.io
 
-Research / grad school portfolio for Gatha Bhakta, served at https://gathabhakta.github.io/. One static `index.html` (inline CSS + one inline `<script>`) plus `assets/weather.js`, no build, no dependencies. Open the file directly in a browser to check work.
+Research / grad school portfolio for Gatha Bhakta, served at https://gathabhakta.github.io/. One static `index.html` (inline CSS + one inline `<script>`) plus `assets/weather.js` and `assets/practice.js` (the Practice timeline and card; role data lives there, with a plain-list fallback in `index.html`, so edit both), no build, no dependencies. Open the file directly in a browser to check work.
 
 ## Repos and URLs
 
@@ -23,7 +23,7 @@ Figma file `d37TvBQDFPgdQUpHVNno7I` ("Research"), sidebar frame node `72:153`. O
 ## Sidebar
 
 - `aside.sb`, sticky, full height, width `--sb-w: clamp(232px, 18.5vw, 264px)` (about 237px at 1280, matching the design).
-- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Fonts: name Lora 500; subtitle, nav labels and links DM Sans; numbers, caption and field line DM Mono 300 (Figma draws JetBrains Mono throughout, changed on request). 13px nav, 11px small text.
+- Tokens are CSS variables prefixed `--sb-`: `#fff` background, `#D6D6D6` lines, `#2C2018` fg, `#685A54` muted, `#A0A0A0` numbers/caption, `#FDF0F4` active fill, `#F6DDE6` active border, `#A84E6E` links. Fonts: name Lora 500; subtitle, nav labels and links DM Sans; numbers, caption and field line DM Mono 300 (Figma draws JetBrains Mono throughout, changed on request). Type scale is `--fs-s` 14px (the floor: nothing smaller than 10pt, except the ASCII weather art at 10px), `--fs-m` 16px, `--fs-l` 18px; use these rather than new sizes. On desktop `#practice` is at least one screen tall, so Contact starts below the fold.
 - Active item = pink fill + flower; set by an IntersectionObserver scroll-spy (`rootMargin -20% 0 -65% 0`) that toggles `.is-active` and `aria-current`. Nav links and section ids must stay in sync (the script maps `href="#id"` to `id`).
 - The footer divider is a dashed line that deliberately runs edge to edge (`margin: 0 -20px` with matching padding).
 - The pink card above the caption shows animated ASCII art of the visitor's local weather, and the caption matches it (`assets/weather.js`). Location is IP-based (get.geojs.io, no permission prompt), weather is Open-Meteo; neither needs a key. The sky also follows day or night. Festival art and calendar live in `assets/festivals.js` (only New Year's Eve, New Year (Jan 1 to 7), Valentine's, Halloween, Thanksgiving (US visitors), Christmas, Ganesh Utsav, Navratri, Dussehra, Diwali, Eid; no national or flag holidays, on request; shown the week ending on the date). **Moving festival dates are listed only up to 2028.** Test with `&time=`, `&festival=diwali`, or `&date=YYYY-MM-DD&country=IN`. Preview states with `?weather=sunny|night|partly|partlynight|cloudy|fog|drizzle|rain|snow|storm`.
