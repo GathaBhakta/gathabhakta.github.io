@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* hide the parts that animate in, only when the homepage opens at the top; see assets/intro.js */
+if((location.hash===""||location.hash==="#index")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.animate){document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},4000)}</script>
+<style>.intro .hero h1,.intro .hero .lede,.intro .home-research .subhead,.intro .home-research .rq,.intro .home-research .themes li,.intro .home-research .cite,.intro .sb__id,.intro .sb__nav li,.intro .sb__card,.intro .sb__foot{opacity:0}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research · Gatha Bhakta</title>
 <meta name="description" content="Research portfolio of Gatha Bhakta: human-computer interaction, learning tools and AI-assisted study, Pratt Institute.">
@@ -313,7 +316,8 @@
   @media (max-width:700px){ .home-research .themes{grid-template-columns:1fr} .home-research{margin-top:64px} }
 
   /* homepage: intro and citation share the cards' left and right edges */
-  .hero h1{text-wrap:wrap}
+  /* no kerning, so the line breaks don't move when assets/intro.js splits the headline into letters */
+  .hero h1{text-wrap:wrap;font-kerning:none;font-variant-ligatures:none}
   html .hero .lede,html:not(.all-pp) .hero .lede{max-width:none;margin-top:20px}
   .cite{max-width:none}
   .home-research{margin-top:48px}
@@ -572,6 +576,7 @@
   })();
 </script>
 <script src="assets/sparkle.js"></script>
+<script src="assets/intro.js"></script>
 <script>
   /* line the button up with the top of the heading's capitals, whichever font is showing */
   (function () {

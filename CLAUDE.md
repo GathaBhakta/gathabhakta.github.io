@@ -9,6 +9,7 @@ This section replaces older statements below where they differ (section order, f
 - Pages: `index.html` (`#index` homepage with intro, research interests and publication; `#projects`; `#practice`; `#contact`) and `about.html` (education). Sidebar and most styles are duplicated in both, so edit both.
 - Fonts: PP Mondwest (headings) and PP NeueBit (nav, years) load only where installed, because there is no web licence yet; visitors get Lora and DM Sans. Do not commit PP font files. Body text is DM Sans.
 - Selected work cards are static HTML in `index.html`. The lead card is National Gallery of Art (ArtSwipe) with a looping video (`assets/nga.mp4`); the other thumbnails are stand-in drawings.
+- Homepage load transition (`assets/intro.js` plus a small script and style in `<head>`): headline letter by letter with a pink flash, then the rest fades in; Selected work fades only on a direct jump from the menu. Skipped for reduced motion and for links to another section.
 - Extras: wand cursor (`assets/wand-cursor.svg`, `assets/wand-pointer.svg` over links), click and drag sparkles (`assets/sparkle.js`), pink text selection with brown text.
 - On desktop the homepage headline starts level with the first sidebar item, and later section headings level with the name (a small script at the end of each page measures it).
 - `mock/`, `project-options/` and `practice-options/` are local drafts and are not committed.
