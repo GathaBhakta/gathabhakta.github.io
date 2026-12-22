@@ -321,10 +321,9 @@
   .home-research .subhead{margin-bottom:16px}
   @media (min-width:861px) and (min-height:600px){ .home-research{margin-bottom:40px} }
 
-  /* homepage: the headline capitals, not the eyebrow, line up with the first sidebar item */
-  .hero .kicker{line-height:20px;margin-bottom:16px}
+  /* homepage: the headline capitals line up with the first sidebar item */
   @media (min-width:861px) and (min-height:600px){
-    main .hero{padding-top:calc(var(--mid) - 35px - .125 * clamp(2.5rem,5.2vw,4rem))}
+    main .hero{padding-top:calc(var(--mid) + 1px - .125 * clamp(2.5rem,5.2vw,4rem))}
   }
 
   /* pixel wand cursor; click point is the yellow tip. Mouse and trackpad only */
@@ -423,7 +422,6 @@
   <div class="content">
     <main>
       <section class="hero" id="index">
-        <p class="kicker">Research portfolio</p>
         <h1>Designing and studying how people learn with software.</h1>
         <p class="lede">I'm a product designer and HCI researcher (MS Human-Computer Interaction, Pratt Institute). My work sits between user research and building: I study how people use a tool, then make the next version of it.</p>
         <div class="home-research">
