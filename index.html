@@ -86,7 +86,7 @@
 
   .sb__rest{flex:1 1 auto;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
   .sb__card{margin:0}
-  .sb__sun{display:block;width:100%;max-width:217px;aspect-ratio:217/142;border-radius:8px;background:var(--sb-active-bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sb__sun{display:block;width:100%;aspect-ratio:217/142;border-radius:8px;background:var(--sb-active-bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
   .sb__sky{margin:0;font-family:var(--gb-mono);font-weight:300;font-size:10px;line-height:12px;font-variant-ligatures:none;color:var(--sb-link)}
   .sb__cap{display:block;margin-top:4px;font-size:var(--fs-s);line-height:20px;color:var(--sb-num)}
   .sb__foot{margin:0 -20px;padding:17px 32px 0;border-top:1px dashed var(--sb-line);font-size:var(--fs-s);line-height:20px}
@@ -321,9 +321,9 @@
   .home-research .subhead{margin-bottom:16px}
   @media (min-width:861px) and (min-height:600px){ .home-research{margin-bottom:40px} }
 
-  /* homepage: the headline capitals line up with the first sidebar item */
+  /* homepage: the headline capitals start level with the top of the pink "homepage" highlight */
   @media (min-width:861px) and (min-height:600px){
-    main .hero{padding-top:calc(var(--mid) + 1px - .125 * clamp(2.5rem,5.2vw,4rem))}
+    main .hero{padding-top:calc(var(--pill, 122px) - var(--cap, 6px))}
   }
 
   /* pixel wand cursor; click point is the yellow tip. Mouse and trackpad only */
@@ -551,6 +551,15 @@
       var first = document.querySelector(".sb__label").getBoundingClientRect();
       var side = document.querySelector(".sb").getBoundingClientRect();
       document.documentElement.style.setProperty("--mid", (first.top + first.height / 2 - side.top) + "px");
+      var pill = document.querySelector(".sb__link").getBoundingClientRect();
+      document.documentElement.style.setProperty("--pill", (pill.top - side.top) + "px");
+      /* gap between the top of the headline box and the top of its capitals, for whichever font loaded */
+      var h1 = getComputedStyle(document.querySelector(".hero h1"));
+      var ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = h1.fontWeight + " " + h1.fontSize + " " + h1.fontFamily;
+      var m = ctx.measureText("D");
+      var cap = (parseFloat(h1.lineHeight) - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
+      document.documentElement.style.setProperty("--cap", cap + "px");
       var bottom = parseFloat(getComputedStyle(document.querySelector(".sb")).paddingBottom);
       document.documentElement.style.setProperty("--foot", foot.getBoundingClientRect().height + "px");
       document.documentElement.style.setProperty("--bottom", bottom + "px");
