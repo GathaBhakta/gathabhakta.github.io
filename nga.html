@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National Gallery of Art (ArtSwipe) · Gatha Bhakta</title>
+<meta name="description" content="Case study: ArtSwipe, a museum mobile game designed for the National Gallery of Art.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 342 342'%3E%3Crect width='342' height='342' fill='%23F0ABCE'/%3E%3Ccircle cx='171' cy='171' r='60' fill='%23FAF6EF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300&family=Lora:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --cream:#FFFFFF;
+    --pink:#F0ABCE;
+    --pink-ink:#B5648F;
+    --ink:#2C2018;
+    --ink-mid:#5A4535;
+    --ink-soft:#7A6453;
+    --border:#D6D6D6;
+    --border-soft:#E9E9E9;
+    --gb-serif:"Local Mondwest","Lora",Georgia,serif;
+    --gb-sans:"Local NeueBit",system-ui,sans-serif;
+    --gb-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    /* type scale: small 14px (10.5pt, the floor), body 16px, subhead 18px */
+    --fs-s:1.125rem;
+    --fs-m:1.25rem;
+    --fs-l:1.375rem;
+    --col:min(720px, 100% - 48px);
+
+    /* sidebar tokens (Figma "Side Bar") */
+    --sb-w:clamp(248px,19vw,280px);
+    --sb-bg:#fff;
+    --sb-line:#D6D6D6;
+    --sb-fg:#2C2018;
+    --sb-muted:#685A54;
+    --sb-num:#A0A0A0;
+    --sb-active-bg:#FDF0F4;
+    --sb-active-line:#F6DDE6;
+    --sb-link:#A84E6E;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--cream);color:var(--ink);
+    font-family:var(--gb-sans);font-size:var(--fs-m);line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--pink-ink);text-decoration:none;border-bottom:1px solid rgba(181,100,143,.35)}
+  a:hover{color:var(--ink);border-color:var(--ink)}
+  a:focus-visible{outline:2px solid var(--pink-ink);outline-offset:3px}
+  h1,h2,h3{font-family:var(--gb-serif);font-weight:500;margin:0}
+  p{margin:0 0 1em}
+
+  /* ── layout: sidebar + content ── */
+  .shell{display:grid;grid-template-columns:var(--sb-w) minmax(0,1fr);min-height:100vh}
+
+  /* ── sidebar ── */
+  .sb{
+    position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;
+    display:flex;flex-direction:column;gap:40px;
+    padding:32px 20px 24px;
+    background:var(--sb-bg);border-right:1px solid var(--sb-line);
+    font-family:var(--gb-sans);color:var(--sb-muted);
+  }
+  .sb a{border:0}
+  .sb__num,.sb__cap,.sb__field{font-family:var(--gb-sans)}
+  .sb__id{display:block;color:inherit}
+  .sb__name{display:block;font-family:var(--gb-serif);font-weight:500;font-size:19px;line-height:1.2;color:var(--sb-fg);white-space:nowrap}
+  .sb__sub{display:block;margin-top:1px;font-size:var(--fs-s);line-height:20px;color:var(--sb-muted)}
+
+  .sb__nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+  .sb__link{
+    display:flex;align-items:center;gap:12px;
+    padding:8px 12px;border:1px solid transparent;border-radius:2px;
+    font-size:var(--fs-s);line-height:20px;color:var(--sb-muted);white-space:nowrap;
+    transition:background-color 160ms,border-color 160ms;
+  }
+  .sb__link:hover{background:var(--sb-active-bg);color:var(--sb-muted)}
+  .sb__num{flex:none;width:2ch;color:var(--sb-num)}
+  .sb__label{flex:none}
+  .sb__mark{flex:1 1 8px;min-width:8px;height:15px;opacity:0;background:url(assets/sidebar-flower.svg) right center / auto 100% no-repeat;transition:opacity 160ms}
+  .sb__link.is-active{background:var(--sb-active-bg);border-color:var(--sb-active-line)}
+  .sb__link.is-active .sb__label{color:var(--sb-fg)}
+  .sb__link.is-active .sb__mark{opacity:1}
+
+  .sb__rest{flex:1 1 auto;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+  .sb__card{margin:0}
+  .sb__sun{display:block;width:100%;aspect-ratio:217/142;border-radius:8px;background:var(--sb-active-bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sb__sky{margin:0;font-family:var(--gb-mono);font-weight:300;font-size:10px;line-height:12px;font-variant-ligatures:none;color:var(--sb-link)}
+  .sb__cap{display:block;margin-top:4px;font-size:var(--fs-s);line-height:20px;color:var(--sb-num)}
+  .sb__foot{margin:0 -20px;padding:17px 32px 0;border-top:1px dashed var(--sb-line);font-size:var(--fs-s);line-height:20px}
+  .sb__field{margin:0;color:var(--sb-num);text-wrap:balance}
+  .sb__field span{color:var(--sb-muted)}
+  .sb__links{display:flex;gap:16px;padding-top:8px}
+  .sb__links a{color:var(--sb-link);text-decoration:underline;text-underline-position:from-font}
+  .sb__links a:hover{color:var(--sb-fg)}
+  .sb__links [hidden]{display:none}
+
+  /* ── content ── */
+  main{width:var(--col);margin:0 auto;padding-bottom:96px}
+  section{padding:clamp(36px,7vh,64px) 0;border-top:1px solid var(--border-soft);scroll-margin-top:16px}
+  .hero{padding:clamp(48px,11vh,110px) 0 clamp(40px,8vh,72px);border:0}
+  .kicker{
+    margin:0 0 16px;font-weight:600;font-size:var(--fs-s);letter-spacing:.22em;
+    text-transform:uppercase;color:var(--pink-ink);
+  }
+  h1{font-size:clamp(2rem,4.6vw,3.25rem);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+  .lede{margin:24px 0 0;max-width:48ch;font-family:var(--gb-serif);font-size:clamp(1.0625rem,1.6vw,1.25rem);color:var(--ink-mid)}
+  .links{margin:28px 0 0;display:flex;gap:22px;flex-wrap:wrap;font-size:var(--fs-s);font-weight:500}
+  h2{font-size:clamp(1.375rem,2.4vw,1.75rem);letter-spacing:-.01em;margin-bottom:20px}
+
+  .themes{margin:0;padding:0;list-style:none;display:grid;gap:18px}
+  .themes b{font-family:var(--gb-serif);font-weight:500;font-size:var(--fs-l);display:block}
+  .themes span{color:var(--ink-mid)}
+
+  .proj{padding:26px 0;border-top:1px solid var(--border-soft)}
+  .proj:first-of-type{border-top:0;padding-top:0}
+  .proj h3{font-size:var(--fs-l);line-height:1.3}
+  .meta{margin:4px 0 12px;font-size:var(--fs-s);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .proj p{color:var(--ink-mid);max-width:62ch}
+  .method{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+  .method li{font-size:var(--fs-s);padding:2px 10px;border:1px solid var(--border);border-radius:99px;color:var(--ink-mid)}
+
+  .row{margin:0 0 18px}
+  .row b{font-weight:500}
+  .row small{display:block;color:var(--ink-soft);font-size:var(--fs-s)}
+  .plain{margin:0;padding:0;list-style:none}
+  footer{width:var(--col);margin:0 auto;padding:0 0 48px;color:var(--ink-soft);font-size:var(--fs-s)}
+
+  /* ── practice: timeline + detail card, sized to fit one desktop screen ── */
+  #practice{padding:clamp(16px,3vh,48px) 0;scroll-margin-top:0}
+  #practice h2{margin-bottom:clamp(8px,1.6vh,20px)}
+  .pr__filters{display:flex;flex-wrap:wrap;gap:6px}
+  .pr__chip{font:400 var(--fs-s)/20px var(--gb-sans);color:var(--ink);padding:1px 10px;border:1px solid transparent;border-radius:99px}
+  button.pr__chip{cursor:pointer}
+  .pr__chip.is-off{background:#fff;border-color:var(--border)}
+  .pr--Design{background:#EFCBD2}.pr--PM{background:#F2E3B8}.pr--Research{background:#CDD5EC}
+  .pr--Strategy{background:#B8C9A8}.pr--Academic{background:#DCD6EA}
+  .pr__axis,.pr__row{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);column-gap:12px}
+  .pr__axis{margin-top:clamp(8px,1.4vh,18px);font-size:var(--fs-s);color:var(--ink-soft)}
+  .pr__years{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+  .pr__row{width:100%;height:clamp(38px,5.6vh,52px);padding:0;border:0;border-top:1px solid var(--border-soft);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .pr__row[aria-pressed=true]{background:#FAFAFA}
+  .pr__row.is-off{opacity:.25}
+  .pr__row:focus-visible,button.pr__chip:focus-visible{outline:2px solid var(--pink-ink);outline-offset:1px}
+  .pr__label{align-self:center;min-width:0;padding-left:6px;font-size:var(--fs-s);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pr__label small{display:block;font-size:var(--fs-s);color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis}
+  .pr__track{position:relative;background:repeating-linear-gradient(to right,var(--border-soft) 0 1px,transparent 1px 25%)}
+  .pr__bar{position:absolute;top:22%;bottom:22%;display:flex;flex-direction:column;border-radius:2px;overflow:hidden}
+  .pr__bar i{flex:1}
+  .pr__row[aria-pressed=true] .pr__bar{outline:1px solid var(--ink)}
+  .pr__card{margin-top:clamp(8px,1.6vh,20px);min-height:196px;padding:clamp(12px,1.8vh,20px) 20px;border:1px solid var(--border);border-radius:2px;background:#fff}
+  .pr__card h3{font-size:var(--fs-l);line-height:1.35}
+  .pr__when{font-size:var(--fs-s);color:var(--ink-soft)}
+  .pr__card ul{margin:6px 0 8px;padding-left:18px;font-size:var(--fs-s);line-height:1.55;color:var(--ink-mid)}
+  @media (max-width:860px){
+    .pr__axis,.pr__row{grid-template-columns:minmax(0,120px) minmax(0,1fr)}
+  }
+
+  /* desktop: one section per screen, centred, with native scroll snapping.
+     A section taller than the screen (Selected work) still scrolls freely inside. */
+  @media (min-width:861px) and (min-height:600px){
+    main{padding-bottom:0}
+    main section,main .hero{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;scroll-margin-top:0}
+    .hero{padding-block:clamp(36px,7vh,64px)}
+    /* the last screen shares its height with the footer */
+    main #contact{min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px)}
+    footer{height:48px;padding:0}
+  }
+  @media (min-width:861px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+    html{scroll-snap-type:y mandatory}
+    main section{scroll-snap-align:start}
+  }
+
+  /* short desktop windows: tighten the sidebar so it does not scroll on its own */
+  @media (min-width:861px) and (max-height:760px){
+    .sb{gap:16px;padding-top:20px;padding-bottom:12px}
+    .sb__link{padding-top:4px;padding-bottom:4px}
+    .sb__rest{gap:12px}
+  }
+
+  /* ── narrow: sidebar becomes a top bar ── */
+  @media (max-width:860px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .sb{
+      position:static;height:auto;overflow:visible;gap:16px;
+      padding:20px 16px 12px;border-right:0;border-bottom:1px solid var(--sb-line);
+    }
+    .sb__id{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .sb__sub{margin:0}
+    .sb__nav{flex-direction:row;gap:2px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+    .sb__nav::-webkit-scrollbar{display:none}
+    .sb__link{padding:6px 10px;gap:8px}
+    .sb__mark{display:none}
+    .sb__rest{min-height:0;gap:0}
+    .sb__card{display:none}
+    .sb__foot{margin:0;padding:10px 0 0;border-top:0;display:flex;flex-wrap:wrap;gap:0 20px;align-items:baseline}
+    .sb__links{padding-top:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .sb__link,.sb__mark{transition:none}
+  }
+
+  /* PP fonts are used only where installed (no web licence yet); Lora and DM Sans otherwise */
+  @font-face{font-family:"Local Mondwest";src:local("PP Mondwest Regular"),local("PPMondwest-Regular"),local("PP Mondwest");font-weight:100 900}
+  @font-face{font-family:"Local NeueBit";src:local("PP NeueBit Bold"),local("PPNeueBit-Bold");font-weight:100 900;size-adjust:137.5%}
+  body{line-height:1.35;-webkit-font-smoothing:auto}
+  h1,h2,h3{font-weight:400}
+  h1{letter-spacing:0}
+  .sb__name{font-weight:400;font-size:24px}
+  .lede{font-size:1.5rem}
+  .pr__label,.pr__label small{line-height:1.05}
+
+  .work{display:grid;grid-template-columns:1fr 1fr;gap:36px 12px}
+  .card{display:flex;flex-direction:column;min-width:0}
+  .card:first-child,.card:last-child:nth-child(even){grid-column:1/-1}
+  .card:focus-visible{outline:2px solid var(--pink-ink);outline-offset:4px}
+  .year{font-family:var(--px);font-size:1.25rem;color:var(--sb-link);margin-bottom:4px}
+  .card h3{font-size:1.5rem;line-height:1.2;transition:color 160ms}
+  .card:hover h3{color:var(--sb-link)}
+  .kind{font-size:var(--fs-s);color:var(--ink-soft)}
+  .card p{margin:6px 0 12px;color:var(--ink-mid)}
+  .go{align-self:flex-start;margin:-6px 0 12px}
+  .thumb{position:relative;display:block;overflow:hidden;margin-top:auto;aspect-ratio:4/3;border:1px solid transparent;border-radius:14px;background:var(--t)}
+  .card:first-child .thumb,.card:last-child:nth-child(even) .thumb{aspect-ratio:2/1}
+  .thumb svg,.thumb img{position:absolute;inset:0;width:100%;height:100%;transition:transform 300ms}
+  .thumb img{object-fit:contain;padding:8%;image-rendering:pixelated}
+  .card:hover .thumb svg,.card:hover .thumb img{transform:scale(1.04)}
+  @media (max-width:600px){ .work{grid-template-columns:1fr} .card:nth-child(n){grid-column:auto} .card:nth-child(n) .thumb{aspect-ratio:4/3} }
+  @media (prefers-reduced-motion:reduce){ .card h3,.thumb svg,.thumb img{transition:none} }
+
+  /* ── legible type roles (default). ──
+     Mondwest: large headings only. NeueBit: short labels, 18px and up. DM Sans: anything read as a sentence. */
+  :root{--px:"Local NeueBit","DM Sans",system-ui,sans-serif}
+  html:not(.all-pp){--gb-sans:"DM Sans",system-ui,sans-serif;--fs-s:.875rem;--fs-m:.9375rem;--fs-l:1rem;--sb-num:#767676}
+  html:not(.all-pp) body{line-height:1.65;-webkit-font-smoothing:antialiased}
+  /* scale: h1 64 · h2 40 · h3 24 · body 15 · small 14 */
+  html:not(.all-pp) h1{font-size:clamp(2.5rem,5.2vw,4rem);line-height:1.02}
+  html:not(.all-pp) .lede{font-family:var(--gb-sans);font-size:1.0625rem;line-height:1.65;max-width:54ch}
+  html:not(.all-pp) h2{font-size:2.5rem;line-height:1.1;margin-bottom:28px}
+  html:not(.all-pp) .card h3{font-size:1.5rem;line-height:1.25}
+  html:not(.all-pp) .themes b,html:not(.all-pp) .pr__card h3{font-size:1.5rem;line-height:1.25}
+  html:not(.all-pp) .sb__link,html:not(.all-pp) .kicker{font-family:var(--px);font-size:.90625rem;font-weight:400}
+  html:not(.all-pp) .kicker{letter-spacing:.14em}
+  html:not(.all-pp) .sb__link,html:not(.all-pp) .year{font-size:1rem}
+  html:not(.all-pp) .sb__num{font:400 .875rem/20px var(--gb-sans)}
+  html:not(.all-pp) .card p{max-width:58ch}
+  html:not(.all-pp) .pr__label,html:not(.all-pp) .pr__label small{line-height:1.3}
+
+  /* ── wider page, softer surfaces ── */
+  :root{--col:calc(100% - clamp(32px,7vw,112px));--cream:#FFFCFB;--sb-bg:#FFFCFB;--blush:#FDF0F4;--blush-line:#F6DDE6}
+  main,footer{max-width:1280px}
+  section{border-top:1px dashed var(--blush-line)}
+  h2::before{content:"";display:inline-block;width:.45em;height:.45em;margin-right:.35em;vertical-align:.08em;background:url(assets/sidebar-flower.svg) right center/auto 100% no-repeat}
+  .work{gap:64px 24px}
+  .thumb{border:0;border-radius:14px}
+  .themes{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .themes li{background:var(--blush);border-radius:12px;padding:24px 28px}
+  .themes b{margin-bottom:8px}
+  .pr__card{background:var(--blush);border-color:var(--blush-line);border-radius:12px}
+  .pr__bar{border-radius:6px}
+  .pr__chip{border-radius:6px}
+  .sb__link{border-radius:8px}
+  .sb__sun{border-radius:12px}
+  @media (max-width:700px){ .themes{grid-template-columns:1fr} }
+
+  /* ── shared frame with the sidebar: same top line, same bottom divider ── */
+  :root{--pad:clamp(24px,3.5vw,56px);--top:32px;--bottom:24px;--foot:66px}
+  .sb__foot{border-top-color:var(--blush-line)}
+  @media (min-width:861px){
+    main,footer{width:auto;margin:0;padding-inline:var(--pad);max-width:calc(1280px + 2 * var(--pad))}
+  }
+  @media (min-width:861px) and (min-height:600px){
+    main section,main .hero,main #practice{justify-content:flex-start;padding-top:var(--top)}
+    main .hero{height:100vh;height:100dvh;padding-bottom:var(--bottom)}
+    .hero .kicker{line-height:20px}
+    /* the hero links sit on the same band as the sidebar footer */
+    .hero .links{margin:auto calc(-1 * var(--pad)) 0;padding:0 var(--pad);height:var(--foot);align-items:flex-end;align-content:flex-end;border-top:1px dashed var(--blush-line)}
+    .hero .links a{line-height:20px;border:0;text-decoration:underline;text-underline-position:from-font}
+  }
+  @media (min-width:861px) and (min-height:600px) and (max-height:760px){
+    :root{--top:20px;--bottom:12px}
+  }
+
+  .subhead{font-size:1.5rem;margin:40px 0 12px}
+  /* content starts level with the first sidebar item */
+  :root{--mid:141px}
+  @media (min-width:861px) and (min-height:600px){
+    main section,main #practice{padding-top:calc(var(--mid) - 22px)}
+    main .hero{padding-top:calc(var(--mid) - 10px)}
+  }
+
+  /* pixel wand cursor; click point is the yellow tip. Mouse and trackpad only */
+  @media (pointer:fine){
+    html{cursor:url(assets/wand-cursor.svg) 18 14, auto}
+    a[href],button,button.pr__chip,.pr__row{cursor:url(assets/wand-cursor.svg) 18 14, pointer}
+  }
+
+  /* text highlight: theme pink; brown text, since white on this pink is unreadable */
+  ::selection{background:#F0ABCE;color:#5A4535}
+
+  /* over anything clickable: the wand tip gets a ring */
+  @media (pointer:fine){
+    a[href],button,button.pr__chip,.pr__row{cursor:url(assets/wand-pointer.svg?v=2) 18 14, pointer}
+  }
+  /* text links: light pink behind, not only a colour change */
+  .content a[href],.sb__links a{position:relative;display:inline-block;padding:2px 8px;margin:0 -8px;border-radius:6px;transition:background-color 140ms}
+  .content a[href]:hover,.content a[href]:focus-visible,.sb__links a:hover,.sb__links a:focus-visible{background:#FDF0F4}
+  .sb__links{gap:20px}
+  .sb__links [hidden]{display:none}
+  /* larger click areas around small items; nothing moves */
+  .content a[href]::after,.sb__links a::after{content:"";position:absolute;inset:-9px -2px}
+  button.pr__chip{position:relative;padding:3px 12px}
+  button.pr__chip::after{content:"";position:absolute;inset:-9px -3px}
+  button.pr__chip:hover{box-shadow:0 0 0 3px #FDF0F4}
+  .sb__link{min-height:40px}
+  @media (min-width:861px) and (max-height:760px){ .sb__link{min-height:32px} }
+
+  /* stronger indicators: hover is a clear pink, press is the theme pink */
+  .content a[href]:hover,.content a[href]:focus-visible,.sb__links a:hover,.sb__links a:focus-visible{background:#F8CFE2;color:#2C2018;border-color:transparent}
+  .content a[href]:active,.sb__links a:active{background:#F0ABCE}
+  .sb__link:hover{background:#F8CFE2;color:#2C2018}
+  .sb__link:active{background:#F0ABCE}
+  button.pr__chip:hover{box-shadow:0 0 0 3px #F0ABCE}
+
+  .content a[href]{border-bottom:0;text-decoration:underline;text-underline-offset:3px}
+  /* phone: a short page must not stretch the top bar */
+  @media (max-width:860px){ .shell{grid-template-rows:auto 1fr} }
+
+  /* sections after the homepage: heading level with the name at the top of the sidebar */
+  @media (min-width:861px) and (min-height:600px){
+    main section:not(.hero),main #practice{padding-top:calc(var(--name, 44px) - 15px)}
+  }
+</style>
+<style>
+  html{scroll-snap-type:none!important}
+  .cs{width:min(760px,100%);margin:0 auto;padding:var(--top,32px) 0 96px;line-height:1.65}
+  .cs h1{margin:24px 0 16px;text-wrap:balance}
+  .cs h2{margin:56px 0 16px}
+  .cs p{margin:0 0 16px}
+  .cs .standfirst{font-size:var(--fs-l);color:var(--ink-mid)}
+  .cs .draft{font-size:var(--fs-s);color:var(--ink-soft);border:1px dashed var(--border);border-radius:8px;padding:8px 12px}
+  .cs mark{background:#FFE9A8;color:inherit;padding:0 2px}
+  .cs .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:32px 0;padding:20px 0;border-block:1px solid var(--border)}
+  .cs dt{font-size:var(--fs-s);color:var(--ink-soft)}
+  .cs dd{margin:2px 0 0;line-height:1.45}
+  .cs figure{margin:0}
+  .cs img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
+  .cs .screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+  .cs .screens img{border:1px solid var(--border)}
+  .cs figcaption{margin-top:6px;font-size:var(--fs-s);color:var(--ink-soft);line-height:1.4}
+  .cs .points{padding-left:20px;margin:0 0 20px}.cs .points li{margin-bottom:8px}
+  .cs blockquote{margin:20px 0;padding:16px 20px;background:#FDF0F4;border-radius:12px}
+  .cs cite{display:block;margin-top:6px;font-style:normal;font-size:var(--fs-s);color:var(--ink-soft)}
+  .cs table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:var(--fs-s)}
+  .cs th,.cs td{text-align:left;vertical-align:top;padding:12px 8px;border-bottom:1px solid var(--border)}
+  @media (max-width:600px){.cs .screens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.sw{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:4px;padding:6px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(44,32,24,.12);font-size:var(--fs-s)}
+.sw a{padding:4px 10px;border-radius:8px;color:var(--ink);text-decoration:none}.sw a[aria-current]{background:#FDF0F4}
+.back{font-size:var(--fs-s)}
+mark{background:#FFE9A8;color:inherit;padding:0 2px}
+main{width:100%!important;max-width:none;margin:0;padding:0 0 96px!important}
+/* one type scale: 36 title, 20 lead and step, 16 heading, 14 body, 10pt label. One spacing step: 8px */
+.tc{font-size:14px;line-height:1.7}
+.tc figure{margin:0}.tc img{display:block;max-width:100%;height:auto}
+.tc-hero{background:#E7E5E2}.tc-hero img{width:100%;max-height:68vh;object-fit:contain;margin:0 auto}
+.tc-wrap{width:min(960px,100% - 64px);margin:0 auto}
+.tc header{padding:56px 0 32px}
+html .tc h1,html:not(.all-pp) .tc h1{font-size:36px;line-height:1.15;letter-spacing:0;margin:0 0 8px}
+.tc .tc-tags{margin:0 0 24px;font-size:10pt;color:var(--ink-soft)}
+.tc .tc-lead{margin:0;font-size:17px;line-height:1.65;max-width:62ch}
+.tc-facts{display:grid;grid-template-columns:2.2fr 1.2fr 1fr .8fr;gap:32px;margin:0;padding:32px 0 0;border-top:1px solid var(--border)}
+.tc dt{font-size:10pt;font-weight:600;margin-bottom:8px}.tc dd{margin:0}.tc dd b{display:block;font-weight:500;margin-bottom:4px}
+.tc-row{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;margin-top:96px}
+.tc h2,html:not(.all-pp) .tc h2{font-family:var(--gb-sans);font-weight:600;font-size:16px;line-height:1.5;letter-spacing:0;margin:0}
+.tc h2::before{display:none}
+.tc p{margin:0 0 16px;max-width:66ch}.tc ul{padding-left:18px;margin:0 0 16px}.tc li{margin-bottom:8px}
+.tc-img{width:100%;margin:24px 0}
+.tc-cut{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.tc-tiles{display:grid;gap:8px;list-style:none;padding:0!important}
+.tc-tiles li{margin:0;padding:24px;border-radius:12px;background:#2C2018;color:#FFF8F6}
+.tc-tiles h3{font-family:var(--gb-sans);font-weight:600;font-size:14px;margin:0 0 8px}
+.tc-tiles p{margin:0}.tc-tiles small{display:block;margin-top:16px;font-size:10pt;color:#E9C9D6}
+.tc-three{grid-template-columns:repeat(3,minmax(0,1fr))}.tc-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tc-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}.tc-pair img{width:min(240px,100%);margin:0 auto}
+.tc .tc-back{margin-top:96px}
+@media (max-width:1100px){.tc-row,.tc-none{grid-template-columns:1fr;gap:16px}.tc-three{grid-template-columns:1fr}.tc-facts{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.tc-wrap{width:calc(100% - 32px)}.tc-facts,.tc-four,.tc-pair{grid-template-columns:1fr}}
+/* the scroll-played section */
+.tc-play{position:relative;margin-top:96px;background:#FDF0F4}
+.tc .tc-pin{display:none}
+.tc-still{width:min(960px,100% - 32px);margin:0 auto;padding:48px 0}
+.tc-still h3{font-family:var(--gb-serif);font-weight:500;font-size:28px;line-height:1.2;margin:32px 0 8px}
+.tc-still h3 span{font-family:var(--gb-sans);font-size:14px;color:var(--ink-soft)}
+.tc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;--cw:100%}
+.tc-still table,.pl-table table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tc-still table{margin-top:40px}
+.tc-still th,.tc-still td,.pl-table th,.pl-table td{padding:12px 8px;border-bottom:1px solid #EFD3DC;text-align:center;vertical-align:middle;width:40%}
+.tc-still th,.pl-table th{width:20%;font-size:10pt;font-weight:600;color:#A84E6E}
+.tc-still thead th,.pl-table thead th{font-family:var(--gb-serif);font-weight:500;font-size:18px;color:var(--ink)}
+.pl-card{box-sizing:border-box;width:var(--cw);padding:10px 10px 12px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(44,32,24,.14);text-align:left;line-height:1.35}
+.pl-pic{aspect-ratio:1;overflow:hidden;border-radius:8px;background:#F7F4F1;margin-bottom:10px}
+.tc .pl-pic img{width:100%;height:100%;max-width:none;object-fit:contain;transform-origin:50% 50%}
+.pl-card b{display:block;font-family:var(--gb-serif);font-weight:500;font-size:17px;line-height:1.25;min-height:2.5em}
+.pl-card span{display:block;font-size:12px;color:var(--ink-mid)}
+.pl-card small{display:block;font-size:12px;color:var(--ink-soft)}
+.pl-card.a0{border-bottom:4px solid #E58FB4}.pl-card.a1{border-bottom:4px solid #7FA08C}
+@media (min-width:861px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
+  html{scroll-snap-type:y proximity!important}
+  .tc-still{display:none}
+  .tc-play{height:900vh;height:900svh}
+  .tc-snaps{display:block;position:absolute;inset:0;pointer-events:none}.tc-snaps i{display:block;height:100vh;height:100svh;scroll-snap-align:start}
+  .tc .tc-pin{display:grid;grid-template-columns:clamp(220px,22%,290px) minmax(0,1fr);gap:clamp(24px,3vw,48px);width:min(1280px,100% - 48px);margin:0 auto;padding:24px 0;box-sizing:border-box;position:sticky;top:0;height:100vh;height:100svh;align-items:center}
+  .tc-steps li{margin:0 0 14px;opacity:.3;transition:opacity .3s}.tc-steps li.on{opacity:1}
+  .tc .tc-steps h2{font-size:16px;line-height:1.4;margin:0}
+  .tc .tc-steps li.on h2{font-family:var(--gb-serif);font-weight:500;font-size:28px;line-height:1.2;margin-bottom:10px}
+  .tc-steps p{display:none;font-size:16px;line-height:1.65}.tc-steps li.on p{display:block;margin:0 0 8px}
+  .pl-stage{position:relative;background:#FDF0F4;height:calc(100vh - 48px);max-height:760px;min-width:0;overflow:hidden}
+  .pl-stage>.pl-card,.pl-stage>.pl-who,.pl-stage>.pl-pill,.pl-stage>.pl-score{position:absolute;left:50%;top:50%;will-change:transform,opacity}
+  .pl-orbit{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#C9A0B1;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+  .pl-orbit .head{stroke:#A84E6E;stroke-width:1.25}
+  .pl-pill{box-sizing:border-box;margin:0;width:max-content;max-width:190px;padding:8px 18px 9px;background:#fff;border:1px solid #EFD3DC;border-radius:24px;box-shadow:0 6px 18px rgba(44,32,24,.08);text-align:center;line-height:1.35}
+  .pl-pill small{display:block;font-size:10pt;font-weight:600;color:#A84E6E}
+  .pl-pill b{display:block;font-weight:500;font-size:14px;color:var(--ink)}
+  .pl-pill.alt small{color:#4F7560}.pl-pill.bare{padding:9px 22px}.pl-pill.bare b{display:none}.pl-pill.bare small{font-size:14px}
+  .pl-who{text-align:center;width:200px;mix-blend-mode:multiply}
+  .tc .pl-who img{width:150px;height:150px;margin:0 auto 8px;mix-blend-mode:multiply}
+  .pl-who figcaption{font-size:12px;color:var(--ink-soft);line-height:1.35}.pl-who b{display:block;font-family:var(--gb-serif);font-weight:500;font-size:20px;color:var(--ink)}
+  .pl-table{position:absolute;left:2%;right:2%;bottom:3%;opacity:0}
+  .tc .pl-score{margin:0;z-index:40;opacity:0;font-weight:700;font-size:22px;color:#fff;background:#1F9D6B;padding:2px 16px;border-radius:99px}
+}
+.tc .tc-still .pl-face{width:150px;height:150px;mix-blend-mode:multiply;margin-top:24px}
+.pl-clues{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0!important}.tc .pl-clues li{margin:0;padding:6px 16px;background:#fff;border:1px solid #EFD3DC;border-radius:24px}.pl-clues small{display:block;font-size:10pt;font-weight:600;color:#A84E6E}
+@media (min-width:861px) and (max-height:760px){.tc .pl-who img{width:116px;height:116px}.pl-card small{display:none}.pl-card b{font-size:15px}.pl-table table{font-size:13px}.pl-table th,.pl-table td{padding:7px 8px}}</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sb" aria-label="Site">
+    <a class="sb__id" href="index.html">
+      <span class="sb__name">Gatha Bhakta</span>
+      <span class="sb__sub">MS IXD/ B.Arch</span>
+    </a>
+
+    <nav aria-label="Sections">
+      <ul class="sb__nav">
+        <li><a class="sb__link" href="index.html#index"><span class="sb__num">01</span><span class="sb__label">homepage</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link is-active" href="index.html#projects" aria-current="true"><span class="sb__num">02</span><span class="sb__label">projects</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="index.html#practice"><span class="sb__num">03</span><span class="sb__label">practice</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="about.html"><span class="sb__num">04</span><span class="sb__label">about</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+        <li><a class="sb__link" href="index.html#contact"><span class="sb__num">05</span><span class="sb__label">contact</span><span class="sb__mark" aria-hidden="true"></span></a></li>
+      </ul>
+    </nav>
+
+    <div class="sb__rest">
+      <figure class="sb__card">
+        <span class="sb__sun" aria-hidden="true"><pre class="sb__sky" id="sky"></pre></span>
+        <figcaption class="sb__cap" id="sky-cap">checking your sky...</figcaption>
+      </figure>
+      <div class="sb__foot">
+        <p class="sb__field">field <span>hci · learning sci · hai</span></p>
+        <div class="sb__links">
+          <a href="mailto:gahtabhakta@gmail.com">email</a>
+          <a href="cv.pdf" id="cv" hidden>cv.pdf</a>
+          <a href="garden/">visitor garden</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <main>
+<article class="tc">
+  <figure class="tc-hero"><img src="assets/nga/nga-hero.png" alt="Three ArtSwipe screens: title, gameplay and theme choice"></figure>
+  <div class="tc-wrap">
+    <header>
+      <h1>National Gallery of Art</h1>
+      <p class="tc-tags">UX research · Product design · Client project</p>
+      <p class="tc-lead">I led the design of a new game for the National Gallery of Art, from concept to delivery, to bring people back to nga.gov after its redesign.</p>
+    </header>
+    <dl class="tc-facts">
+      <div><dt>Role</dt><dd><b>Lead designer, ArtSwipe</b> I conceptualized and delivered the design, ran primary and secondary research, produced wireframes and prototypes, and iterated on feedback.</dd></div>
+      <div><dt>Team</dt><dd>2 user researchers<br>2 UX designers<br>2 product managers<br>Data analysts</dd></div>
+      <div><dt>Duration</dt><dd>10 weeks, 2024</dd></div>
+      <div><dt>Tools</dt><dd>Figma<br>FigJam<br>Zoom</dd></div>
+    </dl>
+    <div class="tc-row "><h2>Impact</h2><div><p>75% of testers approved ArtSwipe.</p></div></div>
+    <div class="tc-row "><h2>What did the Gallery need?</h2><div><p>A game that teaches, and that people talk about. Daily active users is a result, not something to design directly, so I reframed the question: <b>What would make someone open this again tomorrow, or mention it to a friend?</b></p></div></div>
+    <div class="tc-row "><h2>Artle showed us what not to do</h2><div><p>We studied the Gallery's first game with a technical analysis and 6 moderated usability tests.</p><ul><li><b>Progress was hard to read.</b> <span>Players could not tell how they were doing until it was too late to change course.</span></li><li><b>Feedback made cheating easy.</b> <span>The timing of the reveal undercut any sense of having worked something out.</span></li><li><b>Players looked answers up.</b> <span>With little to hold onto, some turned to reverse image search.</span></li></ul><img src="assets/nga/nga-artle.png" alt="Artle screens, and a player copying an image address to search for it" class="tc-img"></div></div>
+    <div class="tc-row "><h2>Interviews gave more clarity</h2><div><ul class="tc-tiles tc-three"><li><p>They play on the subway, on waking or over lunch.</p></li><li><p>They would rather compete with themselves and close friends than strangers.</p></li><li><p>They want to learn about artists through the game, without feeling ignorant.</p></li></ul></div></div>
+    <div class="tc-row "><h2>ArtSwipe is born</h2><div><p>We generated eight concepts, all limited to the Gallery's collection. I pitched ArtSwipe, and the Gallery selected it for development. It rested on three ideas:</p><ul><li><b>A familiar gesture.</b> <span>Swiping needs almost no explanation.</span></li><li><b>Comparison as learning.</b> <span>Deciding between two artists asks players to notice style.</span></li><li><b>A social start.</b> <span>The host picks the theme and sends a link, so a friendly challenge exists before the first card.</span></li></ul></div></div>
+  </div>
+
+  <div class="tc-play">
+    <div class="tc-snaps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="tc-pin">
+      <ol class="tc-steps"><li class="on"><h2>Start with a painter</h2><p>Each round opens with two of them: a face and a name. A player does not need to know anything about either one yet.</p></li><li><h2>Everything around them is a clue</h2><p>Style, medium, year and subject travel with a painter from work to work. These are what a player slowly learns to read.</p></li><li><h2>Alma Thomas</h2><p>Short, separate dabs of colour, set in rings or upright bands, with the canvas showing between them. Washington's flowers fed paintings such as <em>Pansies in Washington</em>.</p></li><li><h2>Mary Cassatt</h2><p>People, close enough to read their faces and hands: two young women at the theatre, a boat ride, children in the sand.</p></li><li><h2>Side by side</h2><p>The same four clues, different answers. This is the comparison the game asks players to make.</p></li><li><h2>Mix them up</h2><p>All six go into one deck. The stack is drawn with depth, so players know how many are left.</p></li><li><h2>Swipe toward the artist</h2><p>One card at a time, left or right. It is a gesture people already know from other apps.</p></li><li><h2>Then wait for the answer</h2><p>Feedback arrives after a pause. When it appeared at once, it gave away the answers that followed.</p></li><li><h2>Sort the whole deck</h2><p>By the end the works sit with their makers, and the player has spent the round comparing styles.</p></li></ol>
+      <div class="pl-stage" role="img" aria-label="Alma Thomas and Mary Cassatt are introduced with their style, medium, year and subject, then their works are compared, shuffled into one deck and swiped back to them">
+        <svg class="pl-orbit" aria-hidden="true"><path class="arc"/><path class="head"/><path class="arc"/><path class="head"/><path class="arc"/><path class="head"/><path class="arc"/><path class="head"/></svg>
+        <figure class="pl-who a0"><img src="assets/nga/nga-artist-t.png" alt=""><figcaption><b>Alma Thomas</b>1891–1978</figcaption></figure><figure class="pl-who a1"><img src="assets/nga/nga-artist-c.png" alt=""><figcaption><b>Mary Cassatt</b>1844–1926</figcaption></figure>
+        <div class="pl-pill" data-a="separate dabs, in bands and rings" data-b="blended strokes that build faces"><small>Style</small><b></b></div><div class="pl-pill" data-a="acrylic on canvas" data-b="oil on canvas"><small>Medium</small><b></b></div><div class="pl-pill" data-a="c. 1969" data-b="c. 1878–1894"><small>Year</small><b></b></div><div class="pl-pill" data-a="flowers and seasons, as colour" data-b="people, close up"><small>Subject</small><b></b></div>
+        <div class="pl-card a0"><div class="pl-pic"><img src="assets/nga/nga-work-t1.png" alt=""></div><b>Autumn Drama</b><span>c. 1969 · acrylic on canvas</span><small>61 × 76 cm</small></div><div class="pl-card a0"><div class="pl-pic"><img src="assets/nga/nga-work-t2.png" alt=""></div><b>Pansies in Washington</b><span>1969 · acrylic on canvas</span><small>127 × 122 cm</small></div><div class="pl-card a0"><div class="pl-pic"><img src="assets/nga/nga-work-t3.png" alt=""></div><b>Tiptoe Through the Tulips</b><span>1969 · acrylic on canvas</span><small>127 × 122 cm</small></div><div class="pl-card a1"><div class="pl-pic"><img src="assets/nga/nga-art-c1.jpg" alt=""></div><b>The Boating Party</b><span>1893/1894 · oil on canvas</span><small>90 × 117 cm</small></div><div class="pl-card a1"><div class="pl-pic"><img src="assets/nga/nga-art-c2.jpg" alt=""></div><b>The Loge</b><span>c. 1878–1880 · oil on canvas</span><small>80 × 64 cm</small></div><div class="pl-card a1"><div class="pl-pic"><img src="assets/nga/nga-art-c3.jpg" alt=""></div><b>Children Playing on the Beach</b><span>1884 · oil on canvas</span><small>97 × 74 cm</small></div>
+        <div class="pl-table"><table><thead><tr><th>Alma Thomas</th><th></th><th>Mary Cassatt</th></tr></thead><tbody><tr><td>separate dabs, in bands and rings</td><th>Style</th><td>blended strokes that build faces</td></tr><tr><td>acrylic on canvas</td><th>Medium</th><td>oil on canvas</td></tr><tr><td>c. 1969</td><th>Year</th><td>c. 1878–1894</td></tr><tr><td>flowers and seasons, as colour</td><th>Subject</th><td>people, close up</td></tr></tbody></table></div>
+        <p class="pl-score">+5</p>
+      </div>
+    </div>
+    <div class="tc-still">
+      <div><img class="pl-face" src="assets/nga/nga-artist-t.png" alt=""><h3>Alma Thomas <span>1891–1978</span></h3><p>Short, separate dabs of colour, set in rings or upright bands, with the canvas showing between them. Washington's flowers fed paintings such as <em>Pansies in Washington</em>.</p><ul class="pl-clues"><li><small>Style</small>separate dabs, in bands and rings</li><li><small>Medium</small>acrylic on canvas</li><li><small>Year</small>c. 1969</li><li><small>Subject</small>flowers and seasons, as colour</li></ul><div class="tc-grid"><div class="pl-card a0"><div class="pl-pic"><img src="assets/nga/nga-work-t1.png" alt=""></div><b>Autumn Drama</b><span>c. 1969 · acrylic on canvas</span><small>61 × 76 cm</small></div><div class="pl-card a0"><div class="pl-pic"><img src="assets/nga/nga-work-t2.png" alt=""></div><b>Pansies in Washington</b><span>1969 · acrylic on canvas</span><small>127 × 122 cm</small></div><div class="pl-card a0"><div class="pl-pic"><img src="assets/nga/nga-work-t3.png" alt=""></div><b>Tiptoe Through the Tulips</b><span>1969 · acrylic on canvas</span><small>127 × 122 cm</small></div></div></div><div><img class="pl-face" src="assets/nga/nga-artist-c.png" alt=""><h3>Mary Cassatt <span>1844–1926</span></h3><p>People, close enough to read their faces and hands: two young women at the theatre, a boat ride, children in the sand.</p><ul class="pl-clues"><li><small>Style</small>blended strokes that build faces</li><li><small>Medium</small>oil on canvas</li><li><small>Year</small>c. 1878–1894</li><li><small>Subject</small>people, close up</li></ul><div class="tc-grid"><div class="pl-card a1"><div class="pl-pic"><img src="assets/nga/nga-art-c1.jpg" alt=""></div><b>The Boating Party</b><span>1893/1894 · oil on canvas</span><small>90 × 117 cm</small></div><div class="pl-card a1"><div class="pl-pic"><img src="assets/nga/nga-art-c2.jpg" alt=""></div><b>The Loge</b><span>c. 1878–1880 · oil on canvas</span><small>80 × 64 cm</small></div><div class="pl-card a1"><div class="pl-pic"><img src="assets/nga/nga-art-c3.jpg" alt=""></div><b>Children Playing on the Beach</b><span>1884 · oil on canvas</span><small>97 × 74 cm</small></div></div></div>
+    </div>
+  </div>
+
+  <div class="tc-wrap">
+    <div class="tc-row "><h2>Mid-fidelity design</h2><div><p>There was not much time once the Gallery took the concept forward. I built mid-fidelity prototypes with interactions to test the gameplay first. A missed work could be opened to see where it was on view, with a link to learn more.</p><img src="assets/nga/nga-midfi.png" alt="Ten mid-fidelity wireframes, from mode choice to results" class="tc-img"></div></div>
+    <div class="tc-row "><h2>Testing led to changes</h2><div><p>I suggested a within-subjects test comparing ArtSwipe with Artle. We ran 9 sessions.</p><img src="assets/nga/nga-tested.png" alt="Three prototype screens as tested" class="tc-img tc-cut"><ul class="tc-tiles tc-three"><li><h3>Instructions were unclear</h3><p>No demonstration of the gesture. <b>An instruction overlay on first play.</b></p></li><li><h3>Results gave away later answers</h3><p>Feedback appeared at once. <b>A delayed reveal with a visible pause.</b></p></li><li><h3>The stack of cards came as a surprise</h3><p>No sense of depth in the deck. <b>A deck drawn with visible depth.</b></p></li></ul><p>Difficulty has two levels, Normal and Hard. Calling the first one "Normal" instead of "Easy" was deliberate: players had told us games like this could make them feel stupid.</p><div class="tc-pair"><img src="assets/nga/nga-change-howto.png" alt="Animated instruction screen"><img src="assets/nga/nga-change-reveal.png" alt="Gameplay screen with delayed feedback"></div></div></div>
+    <div class="tc-row "><h2>Delivery to the Gallery</h2><div><ul class="tc-tiles tc-three"><li><p>"We thought a lot about ArtSwipe. This was a novel approach, something we never thought of."<small>Martin Franzini, Chief of Digital Product and Experience, National Gallery of Art</small></p></li><li><p>"I really appreciate the nuances you were thinking of. With the indicators, we are big with accessibility."<small>Deanna Wood, UX Designer, National Gallery of Art</small></p></li><li><p>"Can't believe you did this in the amount of time you had."<small>Memo Saenz, Product Manager, National Gallery of Art</small></p></li></ul></div></div>
+    <div class="tc-row "><h2>How I would measure success</h2><div><ul class="tc-tiles tc-four"><li><h3>Engagement</h3><p>Daily and weekly active players, and time spent.</p></li><li><h3>Retention</h3><p>Whether people return after 1, 7 and 30 days.</p></li><li><h3>Buzz</h3><p>Shares, and sign-ups that come through multiplayer links.</p></li><li><h3>Learning</h3><p>Whether players remember the artworks and artists.</p></li></ul></div></div>
+    <div class="tc-row "><h2>Takeaways</h2><div><ul class="tc-tiles tc-three"><li><h3>Branding is key</h3><p>Using the Gallery's brand guidelines made the game feel like part of the organisation.</p></li><li><h3>It can grow</h3><p>Daily updates and more artists can widen exploration and learning.</p></li><li><h3>A limit</h3><p>How would ArtSwipe show an artist who has only one painting?</p></li></ul></div></div>
+    <p class="tc-back"><a href="index.html#projects">← Selected work</a></p>
+  </div>
+</article>
+<script>
+(function () {
+  var box = document.querySelector(".tc-play"), stage = box.querySelector(".pl-stage");
+  var all = function (s) { return [].slice.call(stage.querySelectorAll(s)); };
+  var cards = all(".pl-card"), who = all(".pl-who"), pills = all(".pl-pill"), arcs = all(".arc"), heads = all(".head");
+  var table = stage.querySelector(".pl-table"), score = stage.querySelector(".pl-score");
+  var steps = [].slice.call(box.querySelectorAll(".tc-steps li")), LAST = steps.length - 1;
+  var moving = matchMedia("(min-width:861px) and (min-height:600px) and (prefers-reduced-motion:no-preference)");
+  function ease(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+  function mix(a, b, t) { return a + (b - a) * t; }
+  var W, H, CW;
+  /* cards never change size or crop: they only move, tilt and fade */
+  function cardAt(i, s) {
+    var a = i < 3 ? 0 : 1, n = i % 3, side = a ? 1 : -1;
+    var row = { x: (n - 1) * W * .31, y: H * .215, r: 0, o: 1 };
+    var gone = { x: side * W * .95, y: H * .215, r: side * 8, o: 0 };
+    var wait = { x: (n - 1) * W * .31, y: H * .75, r: 0, o: 0 };
+    if (s < 2) return wait;
+    if (s === 2) return a ? wait : row;
+    if (s === 3) return a ? row : gone;
+    if (s === 4) return { x: side * W * .26 + (n - 1) * CW * .2, y: -H * .17 + Math.abs(n - 1) * 8, r: (n - 1) * 6, o: 1 };
+    var order = [1, 4, 0, 3, 2, 5].indexOf(i); /* which card leaves the deck first */
+    var pile = { x: (order - 2.5) * 3, y: -H * .11 + order * 5, r: [0, 4, -3, 6, -5, 2][order], o: 1 };
+    var home = { x: side * W * .27 + (n - 1) * CW * .16, y: -H * .09 - n * 14, r: (n - 1) * 7, o: 1 };
+    if (s === 5) return pile;
+    if (s === 6) return order === 0 ? { x: side * W * .24, y: -H * .13, r: side * 11, o: 1 } : pile;
+    if (s === 7) return order < 2 ? home : pile;
+    return home;
+  }
+  /* portraits keep one size too */
+  function whoAt(a, s) {
+    var side = a ? 1 : -1, off = { x: side * W * .8, y: -H * .27, o: 0 };
+    if (s < 2) return a ? off : { x: 0, y: -22, o: 1 };
+    if (s === 2) return a ? off : { x: 0, y: -H * .27, o: 1 };
+    if (s === 3) return a ? { x: 0, y: -H * .27, o: 1 } : off;
+    if (s === 4) return { x: side * W * .26, y: -H * .6, o: 0 };
+    return { x: side * W * .27, y: H * .31, o: 1 };
+  }
+  /* the ring the clues travel on: its centre, radii, turn, how much of it is drawn and whether it shows */
+  function ringAt(s) {
+    var big = { cy: -22, rx: Math.min(W * .34, 290), ry: Math.min(H * .27, 210) };
+    var small = { cy: -H * .27, rx: Math.min(W * .36, 300), ry: H * .165 };
+    if (s === 0) return { cy: big.cy, rx: big.rx * .55, ry: big.ry * .55, turn: -90, drawn: 0, o: 0 };
+    if (s === 1) return { cy: big.cy, rx: big.rx, ry: big.ry, turn: 0, drawn: 1, o: 1 };
+    var r = { cy: small.cy, rx: small.rx, ry: small.ry, turn: s === 2 ? 360 : 720, drawn: 1, o: s < 4 ? 1 : 0 };
+    return r;
+  }
+  function between(f, p) {
+    var k = Math.floor(p), t = ease((p - k - .12) / .76), A = f(k), B = f(Math.min(LAST, k + 1)), out = {};
+    for (var key in A) out[key] = mix(A[key], B[key], t);
+    return out;
+  }
+  /* for cards and portraits: whatever is leaving fades where it stands, then the next fades in */
+  function swap(f, p) {
+    var k = Math.floor(p), t = ease((p - k - .12) / .76), A = f(k), B = f(Math.min(LAST, k + 1));
+    if (A.o && !B.o) return { x: A.x, y: A.y, r: A.r, o: 1 - ease(t * 2) };
+    if (!A.o && B.o) { var u = ease(t * 2 - 1); return { x: B.x, y: B.y + 24 * (1 - u), r: B.r, o: u }; }
+    return between(f, p);
+  }
+  function place(el, q) {
+    el.style.transform = "translate(-50%,-50%) translate(" + q.x + "px," + q.y + "px) rotate(" + (q.r || 0) + "deg)";
+    el.style.opacity = q.o;
+  }
+  var said = -1;
+  function draw(p) {
+    W = stage.clientWidth; H = stage.clientHeight;
+    CW = Math.round(Math.min(W * .29, H * .31));
+    stage.style.setProperty("--cw", CW + "px");
+    cards.forEach(function (el, i) {
+      var q = swap(function (s) { return cardAt(i, s); }, p);
+      place(el, q);
+      el.style.zIndex = p > 5.5 && Math.abs(q.x) < W * .15 ? 20 - [1, 4, 0, 3, 2, 5].indexOf(i) : 12 + i;
+    });
+    who.forEach(function (el, a) { place(el, swap(function (s) { return whoAt(a, s); }, p)); el.style.zIndex = 5; });
+
+    var ring = between(ringAt, p), cx = W / 2, cy = H / 2 + ring.cy;
+    function pt(deg) { var a = deg * Math.PI / 180; return [cx + ring.rx * Math.cos(a), cy + ring.ry * Math.sin(a)]; }
+    /* pills say nothing but their name at first, then take each painter's answers */
+    var words = p < 1.5 ? 0 : p < 2.5 ? 1 : 2;
+    if (words !== said) { said = words; pills.forEach(function (el) { el.querySelector("b").textContent = words ? el.getAttribute(words === 1 ? "data-a" : "data-b") : ""; el.classList.toggle("bare", !words); el.classList.toggle("alt", words === 2); }); }
+    var dip = p < 1 || p > 3 ? 1 : 1 - .75 * Math.max(0, 1 - Math.abs((p % 1) - .5) * 4); /* fade while the words change */
+    [-150, -30, 30, 150].forEach(function (base, i) {
+      var at = base + ring.turn, q = pt(at), shown = ring.o * ease((ring.drawn - i * .12) / .5);
+      place(pills[i], { x: q[0] - W / 2, y: q[1] - H / 2, o: shown * dip });
+      pills[i].style.zIndex = 8;
+    });
+    /* an arc with an arrowhead runs from each clue toward the next */
+    var spans = [[-150, -30], [-30, 30], [30, 150], [150, 210]];
+    spans.forEach(function (sp, i) {
+      var from = sp[0] + ring.turn, len = (sp[1] - sp[0]) * ring.drawn, d = "";
+      for (var j = 0; j <= 32; j++) { var q = pt(from + len * j / 32); d += (j ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }
+      arcs[i].setAttribute("d", d);
+      var mid = from + len * .5, m = pt(mid), n = pt(mid + 1), dx = n[0] - m[0], dy = n[1] - m[1], l = Math.hypot(dx, dy) || 1;
+      dx /= l; dy /= l;
+      heads[i].setAttribute("d", "M" + (m[0] - 7 * dx - 4.5 * dy) + " " + (m[1] - 7 * dy + 4.5 * dx) + "L" + m[0] + " " + m[1] + "L" + (m[0] - 7 * dx + 4.5 * dy) + " " + (m[1] - 7 * dy - 4.5 * dx));
+      arcs[i].style.opacity = ring.o; heads[i].style.opacity = ring.o * ease((ring.drawn - .6) / .4);
+    });
+
+    var t = ease(1 - Math.abs(p - 4) * 1.6);
+    table.style.opacity = t; table.style.transform = "translateY(" + (1 - t) * 24 + "px)";
+    var won = ease((p - 6.9) / .1);
+    score.style.opacity = won * (1 - ease((p - 7.25) / .25));
+    score.style.transform = "translate(-50%,-50%) translate(" + -W * .27 + "px," + H * .135 + "px) scale(" + mix(.6, 1, won) + ")";
+    var now = Math.round(p);
+    steps.forEach(function (el, i) { el.classList.toggle("on", i === now); });
+  }
+  function update() {
+    if (!moving.matches) return;
+    var room = box.offsetHeight - innerHeight;
+    draw(Math.max(0, Math.min(1, -box.getBoundingClientRect().top / room)) * LAST);
+  }
+  var queued = false;
+  addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; update(); }); } }, { passive: true });
+  addEventListener("resize", update);
+  if (document.fonts) document.fonts.ready.then(update);
+  update();
+})();
+</script>
+</main>
+    <footer>© Gatha Bhakta</footer>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var links = [].slice.call(document.querySelectorAll(".sb__link"));
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+
+    function setActive(id) {
+      links.forEach(function (a) {
+        var on = a === byId[id];
+        a.classList.toggle("is-active", on);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+
+    if ("IntersectionObserver" in window) {
+      var seen = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+        for (var id in byId) { if (seen[id]) { setActive(id); return; } }
+      }, { rootMargin: "-20% 0px -65% 0px" });
+      Object.keys(byId).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) io.observe(el);
+      });
+    }
+
+    /* show the cv link only once a cv.pdf is actually published */
+    var cv = document.getElementById("cv");
+    try {
+      fetch("cv.pdf", { method: "HEAD" }).then(function (r) { if (r.ok) cv.hidden = false; }, function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+  /* GoatCounter events: which sections get seen, which links get clicked. No cookies, no personal data. */
+  (function () {
+    function track(path, title) {
+      if (!window.goatcounter || !window.goatcounter.count) return;
+      window.goatcounter.count({ path: path, title: title, event: true });
+    }
+
+    var sent = {};
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting && !sent[e.target.id]) {
+            sent[e.target.id] = true;
+            track("section-" + e.target.id, "Viewed section: " + e.target.id);
+          }
+        });
+      }, { threshold: 0.4 });
+      document.querySelectorAll("main section[id]").forEach(function (s) { io.observe(s); });
+    }
+
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (href.charAt(0) === "#") { track("nav-" + href.slice(1), "Nav click: " + href.slice(1)); return; }
+      if (href.indexOf("mailto:") === 0) { track("click-email", "Clicked email"); return; }
+      if (/\.pdf$/i.test(href)) { track("click-cv", "Clicked CV"); return; }
+      if (/^https?:/i.test(href) && a.hostname !== location.hostname) {
+        track("click-" + a.hostname.replace(/^www\./, ""), "Clicked: " + href);
+      }
+    });
+  })();
+</script>
+<script src="assets/festivals.js"></script>
+<script src="assets/weather.js"></script>
+
+<script>
+  /* match the hero band to the sidebar footer, whatever its height */
+  (function () {
+    var foot = document.querySelector(".sb__foot");
+    function fit() {
+      var name = document.querySelector(".sb__name").getBoundingClientRect();
+      document.documentElement.style.setProperty("--name", (name.top + name.height / 2 - document.querySelector(".sb").getBoundingClientRect().top) + "px");
+      var first = document.querySelector(".sb__label").getBoundingClientRect();
+      var side = document.querySelector(".sb").getBoundingClientRect();
+      document.documentElement.style.setProperty("--mid", (first.top + first.height / 2 - side.top) + "px");
+      var bottom = parseFloat(getComputedStyle(document.querySelector(".sb")).paddingBottom);
+      document.documentElement.style.setProperty("--foot", foot.getBoundingClientRect().height + "px");
+      document.documentElement.style.setProperty("--bottom", bottom + "px");
+    }
+    addEventListener("resize", fit);
+    document.fonts.ready.then(fit);
+    fit();
+  })();
+</script>
+<script src="assets/sparkle.js"></script>
+<script data-goatcounter="https://gatha.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
