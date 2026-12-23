@@ -193,10 +193,19 @@
   };
   if (!forced.time && /night$/.test(forced.sky || "")) forced.time = "night";
 
-  var seen = { sky: "unknown", time: null, country: null }, loading = true, tick = 0;
+  var SURAT = { lat: 21.17, lon: 72.83 };
+  var yours = { sky: "unknown", time: null, country: null, city: "" };
+  var mine = { sky: "unknown", time: null, city: "Surat", zone: "Asia/Kolkata" };
+  var seen = yours, loading = true, tick = 0;
+  var flip = document.getElementById("sky-flip"), place = document.getElementById("sky-place"),
+    clock = document.getElementById("sky-time"), tip = document.getElementById("sky-tip");
+  /* short forms for cities most people know by them; everywhere else is spelled out */
+  var CODES = { "Mumbai": "BOM", "Delhi": "DEL", "New Delhi": "DEL", "Bengaluru": "BLR", "Bangalore": "BLR", "Chennai": "MAA", "Kolkata": "CCU", "Hyderabad": "HYD", "Ahmedabad": "AMD", "Pune": "PNQ",
+    "New York": "NYC", "Brooklyn": "NYC", "San Francisco": "SF", "Los Angeles": "LA", "Chicago": "CHI", "Boston": "BOS", "Seattle": "SEA", "Washington": "DC", "Atlanta": "ATL", "Toronto": "TOR",
+    "London": "LDN", "Paris": "PAR", "Berlin": "BER", "Amsterdam": "AMS", "Dubai": "DXB", "Singapore": "SG", "Hong Kong": "HK", "Tokyo": "TYO", "Sydney": "SYD" };
 
   function clockTime() {
-    var h = new Date().getHours();
+    var h = seen.zone ? +new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: seen.zone }).format(new Date()) : new Date().getHours();
     return h < 6 || h >= 19 ? "night" : "day";
   }
   function state() {
@@ -206,7 +215,7 @@
     if (sky === "night" && time !== "night") sky = "sunny";
     if (sky === "partly" && time === "night") sky = "partlynight";
     if (sky === "partlynight" && time !== "night") sky = "partly";
-    return { sky: sky, time: time, festival: forced.festival || festivalOn(forced.date || new Date(), forced.country || seen.country) };
+    return { sky: sky, time: time, festival: forced.festival || festivalOn(forced.date || new Date(), forced.country || yours.country) };
   }
 
   function render() {
@@ -222,6 +231,10 @@
     var out = g.map(function (row) { return row.join(""); }).join("\n");
     if (art.textContent !== out) art.textContent = out;
     if (cap.textContent !== text) cap.textContent = text;
+    var short = CODES[seen.city] || seen.city;
+    var now = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: seen.zone }).format(new Date()).toLowerCase();
+    if (place.textContent !== short) place.textContent = short;
+    if (clock.textContent !== now) clock.textContent = now;
   }
 
   /* WMO weather codes, as returned by Open-Meteo */
@@ -243,19 +256,22 @@
     });
   }
 
-  function update() {
+  function sky(into, lat, lon) {
+    return getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) +
+      "&longitude=" + lon.toFixed(1) + "&current=weather_code,is_day")
+      .then(function (data) {
+        into.sky = skyFor(data.current.weather_code, data.current.is_day === 1);
+        into.time = data.current.is_day === 1 ? "day" : "night";
+      });
+  }
+  function updateYours() {
     return getJSON("https://get.geojs.io/v1/ip/geo.json")
       .then(function (geo) {
-        seen.country = geo.country_code || null;
+        yours.country = geo.country_code || null;
+        yours.city = geo.city || geo.country || "";
         var lat = parseFloat(geo.latitude), lon = parseFloat(geo.longitude);
         if (!isFinite(lat) || !isFinite(lon)) throw new Error("no location");
-        return getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) +
-          "&longitude=" + lon.toFixed(1) +
-          "&current=weather_code,is_day");
-      })
-      .then(function (data) {
-        seen.sky = skyFor(data.current.weather_code, data.current.is_day === 1);
-        seen.time = data.current.is_day === 1 ? "day" : "night";
+        return sky(yours, lat, lon);
       });
   }
 
@@ -266,14 +282,29 @@
   function refresh() {
     if (forced.sky || !wide.matches || document.hidden || Date.now() - fetchedAt < 15 * 60 * 1000) return;
     fetchedAt = Date.now();
-    update().then(settle, settle);
+    updateYours().then(settle, settle);
+    sky(mine, SURAT.lat, SURAT.lon).then(render, render);
   }
+
+  /* tap the city to swap between the visitor's sky and Surat's */
+  function label() {
+    var words = seen === mine ? "change to your city" : "change to my city";
+    tip.textContent = words;
+    flip.setAttribute("aria-label", (seen.city ? seen.city + ", " : "") + words);
+  }
+  flip.addEventListener("click", function () {
+    seen = seen === mine ? yours : mine;
+    label();
+    render();
+  });
+  label();
 
   if (forced.sky) loading = false;
   render();
   refresh();
 
   setInterval(refresh, 60 * 1000);
+  setInterval(render, 10 * 1000); /* keeps the clock right when motion is reduced */
   document.addEventListener("visibilitychange", refresh);
   if (wide.addEventListener) wide.addEventListener("change", refresh);
 

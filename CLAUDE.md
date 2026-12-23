@@ -13,6 +13,10 @@ This section replaces older statements below where they differ (section order, f
 - Homepage load transition (`assets/intro.js` plus a small script and style in `<head>`): headline letter by letter with a pink flash, then the rest fades in; Selected work fades only on a direct jump from the menu. Skipped for reduced motion and for links to another section.
 - Extras: wand cursor (`assets/wand-cursor.svg`, `assets/wand-pointer.svg` over links), click and drag sparkles (`assets/sparkle.js`), pink text selection with brown text.
 - On desktop the homepage headline starts level with the first sidebar item, and later section headings level with the name (a small script at the end of each page measures it).
+- Seasonal snow (`assets/snow.js`, all three pages) through 25 January 2027, then it switches itself off (preview with `?date=YYYY-MM-DD`). A shower on homepage arrival; the top-right `Snow Day!` button makes snow that collects beside the sidebar (15% of screen height, with a snowman; 50% at the end of a page after extra presses). Hover brushes it away. Flakes, drift and snowman share a 4px pixel (`STEP`); keep them matched.
+- Weather card: the city and time beside the caption are a button that swaps between the visitor's sky and Surat's.
+- The lock icon beside `visitor garden` is a label only; the link still opens.
+- `nga.html` opens with `assets/nga.mp4` instead of a still. Its editable Figma version, the base for a case study template: https://www.figma.com/design/jnGT10M0LHNwKfTksP9GNW
 - `mock/`, `project-options/` and `practice-options/` are local drafts and are not committed.
 
 ## Repos and URLs
