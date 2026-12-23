@@ -1,6 +1,7 @@
 /* Seasonal snow, through 25 January 2027 (it switches itself off after that; preview a day with ?date=YYYY-MM-DD).
    - The arrival shower (homepage only) just falls. Snow made with the "Snow Day!" button settles into drifts
-     beside the sidebar.
+     beside the sidebar. At the end of the page it rests on the footer line.
+     Homepage only: add this script and its button to no other page.
    - A full drift reaches LOW of the screen height, and a snowman stands on it.
    - Snow made after that is held back, and falls when the visitor reaches the end of the page,
      where the drift may reach HIGH of the screen height.
@@ -13,6 +14,7 @@
   var button = document.getElementById("snow");
   if (!button) return;
   var home = document.getElementById("index"), side = document.querySelector(".sb");
+  if (!home) return; /* homepage only */
   var calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   var SHAPES = [
@@ -39,6 +41,9 @@
 
   var flakes = [], base = [], wiped = [], left = 0, H = 0;
   var reserve = 0, rise = 0, man = null;
+  var footer = document.querySelector(".content footer"), lifted = 0;
+  /* how far the footer reaches up into the screen: the drift stands on top of it */
+  function lift() { return footer ? Math.max(0, Math.round(innerHeight - footer.getBoundingClientRect().top)) : 0; }
   var frame = 0, then = 0, queue = 0, due = 0, shower = 0, showerDue = 0;
 
   /* the tallest each column may get: slow waves, so it settles into slopes rather than a flat band */
@@ -59,7 +64,7 @@
   /* around the snowman the drift is held down, so that its head stops at the cap */
   function held(h, share, i) { return h - Math.max(0, h - (H * share - manSize().h + STEP)) * under(i); }
   function cap(i) { return held(low(i), LOW, i); }
-  function extra(i) { return Math.max(0, (held(high(i), HIGH, i) - cap(i)) * (reserve / RESERVE) * rise - wiped[i]); }
+  function extra(i) { return Math.max(0, Math.max(0, held(high(i), HIGH, i) - lifted - cap(i)) * (reserve / RESERVE) * rise - wiped[i]); }
   function height(i) { return (base[i] || 0) + extra(i); }
   function full() {
     var have = 0, room = 0;
@@ -110,9 +115,9 @@
   function drawMan() {
     if (man === null) return;
     var m = manSize(), mid = man * base.length * STEP, c = Math.min(base.length - 1, Math.floor(mid / STEP));
-    var roof = H * (LOW + (HIGH - LOW) * (reserve ? rise : 0)) - m.h;
+    var up = reserve ? rise : 0, roof = H * (LOW + (HIGH - LOW) * up) - m.h - lifted * up;
     var stand = Math.max(0, Math.min(snap(height(c)) - STEP, snap(roof)));
-    var x0 = left + snap(mid - m.w / 2), y0 = innerHeight - stand - m.h;
+    var x0 = left + snap(mid - m.w / 2), y0 = innerHeight - lifted - stand - m.h;
     m.art.forEach(function (row, y) {
       for (var x = 0; x < row.length; x++) {
         if (row[x] === ".") continue;
@@ -130,13 +135,14 @@
 
   function drawPile() {
     ground.clearRect(0, 0, innerWidth, innerHeight);
+    lifted = lift();
     for (var i = 0; i < base.length; i++) {
       var h = snap(height(i));
       if (!h) continue;
       ground.fillStyle = SNOW;
-      ground.fillRect(left + i * STEP, innerHeight - h, STEP, h);
+      ground.fillRect(left + i * STEP, innerHeight - lifted - h, STEP, h);
       ground.fillStyle = CREST;
-      ground.fillRect(left + i * STEP, innerHeight - h, STEP, STEP);
+      ground.fillRect(left + i * STEP, innerHeight - lifted - h, STEP, STEP);
     }
     drawMan();
   }
@@ -209,15 +215,15 @@
     }
 
     air.clearRect(0, 0, innerWidth, innerHeight);
-    var floor = !home || flakes.some(function (f) { return f.collect; }) || rise ? innerHeight : Math.min(innerHeight, home.getBoundingClientRect().bottom);
+    var floor = flakes.some(function (f) { return f.collect; }) || rise ? innerHeight : Math.min(innerHeight, home.getBoundingClientRect().bottom);
     flakes = flakes.filter(function (f) {
       f.y += f.fall * dt;
       f.turn += dt * 1.4;
       var x = Math.round(f.x + Math.sin(f.turn) * f.sway), y = Math.round(f.y);
       var col = Math.floor((x - left) / STEP);
-      if (f.collect && col >= 0 && col < base.length && y >= innerHeight - height(col) - 8) { land(x); changed = true; return false; }
+      if (f.collect && col >= 0 && col < base.length && y >= innerHeight - lifted - height(col) - 8) { land(x); changed = true; return false; }
       if (y > innerHeight) return false;
-      if (y < floor - 10) {
+      if (y < Math.min(floor - 10, innerHeight - lifted - 5 * STEP)) {
         air.fillStyle = f.color;
         var gx = left + snap(x - left), gy = innerHeight - snap(innerHeight - y);
         f.shape.forEach(function (p) { air.fillRect(gx + p[0] * STEP, gy + p[1] * STEP, STEP, STEP); });
@@ -241,7 +247,7 @@
   addEventListener("pointermove", function (e) {
     var x = e.clientX - left, col = Math.floor(x / STEP);
     var top = budget === null ? height(col) : before[col];
-    if (x < 0 || col >= base.length || !top || e.clientY < innerHeight - top - 8) { budget = null; return; }
+    if (x < 0 || col >= base.length || !top || e.clientY < innerHeight - lifted - top - 8 || e.clientY > innerHeight - lifted) { budget = null; return; }
     if (budget === null) {
       var all = 0;
       for (var j = 0; j < base.length; j++) all += height(j) * STEP;
@@ -269,7 +275,7 @@
   size();
   addEventListener("resize", size);
   addEventListener("pagehide", save);
-  addEventListener("scroll", function () { if (reserve || rise) run(); }, { passive: true });
+  addEventListener("scroll", function () { if (lift() !== lifted) drawPile(); if (reserve || rise) run(); }, { passive: true });
   if (reserve) run();
   button.hidden = false;
   button.addEventListener("click", function () { queue = Math.min(QUEUE, queue + PRESS);
@@ -277,5 +283,5 @@
     if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "click-snowfall", title: "Clicked snowfall", event: true });
   });
 
-  if (home && !calm.matches && home.getBoundingClientRect().bottom > innerHeight * .5) { shower = performance.now() + 7000; run(); }
+  if (!calm.matches && home.getBoundingClientRect().bottom > innerHeight * .5) { shower = performance.now() + 7000; run(); }
 })();

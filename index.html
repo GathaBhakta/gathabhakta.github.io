@@ -415,6 +415,12 @@ if((location.hash===""||location.hash==="#index")&&!matchMedia("(prefers-reduced
   .snowday .tip{top:calc(100% + 6px)}
   @media (max-width:860px){ .snowday{top:auto;bottom:16px} .snowday .tip{top:auto;bottom:calc(100% + 6px)} }
   @media (pointer:fine){ button.snowday,button.sb__where{cursor:url(assets/wand-pointer.svg?v=2) 18 14, pointer} }
+
+  /* "© Gatha Bhakta" sits in a band level with the sidebar's footer, under the same dashed line; snow rests on that line */
+  @media (min-width:861px) and (min-height:600px){
+    footer{height:var(--band,66px);padding-top:19px;border-top:1px dashed var(--blush-line)}
+    main #contact{min-height:calc(100vh - var(--band,66px));min-height:calc(100dvh - var(--band,66px))}
+  }
 </style>
 </head>
 <body>
@@ -595,6 +601,7 @@ if((location.hash===""||location.hash==="#index")&&!matchMedia("(prefers-reduced
       var bottom = parseFloat(getComputedStyle(document.querySelector(".sb")).paddingBottom);
       document.documentElement.style.setProperty("--foot", foot.getBoundingClientRect().height + "px");
       document.documentElement.style.setProperty("--bottom", bottom + "px");
+      document.documentElement.style.setProperty("--band", (document.querySelector(".sb").getBoundingClientRect().bottom - foot.getBoundingClientRect().top) + "px");
     }
     addEventListener("resize", fit);
     document.fonts.ready.then(fit);

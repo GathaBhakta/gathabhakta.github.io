@@ -347,19 +347,9 @@
   .sb__where::before{content:"";position:absolute;inset:-9px -6px}
   .tip{position:absolute;right:0;padding:2px 8px;font:400 12px/18px "DM Sans",system-ui,sans-serif;white-space:nowrap;color:#FFF8F6;background:#2C2018;border-radius:6px;opacity:0;pointer-events:none;transition:opacity 120ms}
   .sb__where .tip{bottom:calc(100% + 6px)}
-  .sb__where:hover .tip,.sb__where:focus-visible .tip,.snowday:hover .tip,.snowday:focus-visible .tip{opacity:1}
+  .sb__where:hover .tip,.sb__where:focus-visible .tip{opacity:1}
 
-  /* "Snow Day!", top right (bottom right on phones, where the top holds the menu) */
-  .snowday{position:fixed;top:16px;right:16px;z-index:45;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;font:400 14px/22px "DM Sans",system-ui,sans-serif;color:#2C2018;background:#FFFCFB;border:1px solid #F6DDE6;border-radius:6px;cursor:pointer}
-  .snowday[hidden]{display:none}
-  .snowday svg{flex:none;color:#7FA3C9}
-  .snowday:hover{background:#FDF0F4}
-  .snowday:active{background:#F6DDE6}
-  .snowday:focus-visible{outline:2px solid var(--pink-ink);outline-offset:2px}
-  .snowday::after{content:"";position:absolute;inset:-9px -4px}
-  .snowday .tip{top:calc(100% + 6px)}
-  @media (max-width:860px){ .snowday{top:auto;bottom:16px} .snowday .tip{top:auto;bottom:calc(100% + 6px)} }
-  @media (pointer:fine){ button.snowday,button.sb__where{cursor:url(assets/wand-pointer.svg?v=2) 18 14, pointer} }
+  @media (pointer:fine){ button.sb__where{cursor:url(assets/wand-pointer.svg?v=2) 18 14, pointer} }
 </style>
 <style>
   html{scroll-snap-type:none!important}
@@ -771,7 +761,5 @@ html .tc h1,html:not(.all-pp) .tc h1{font-size:36px;line-height:1.15;letter-spac
 </script>
 <script src="assets/sparkle.js"></script>
 <script data-goatcounter="https://gatha.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<button type="button" class="snowday" id="snow" aria-describedby="snow-tip" hidden><svg viewBox="0 0 5 5" width="10" height="10" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><path d="M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1z"/></svg>Snow Day!<span class="tip" id="snow-tip" role="tooltip">spam spam</span></button>
-<script src="assets/snow.js"></script>
 </body>
 </html>
